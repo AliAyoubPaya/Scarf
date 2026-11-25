@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight, MessageCircle, MapPin } from "lucide-react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
@@ -5,7 +6,7 @@ import { InstagramIcon, TiktokIcon } from "@hugeicons/core-free-icons";
 import { BrandLogo } from "@/components/local/brand-logo";
 import { FooterLinkGroup } from "@/components/local/footer-link-group";
 import { SiteContainer } from "@/components/local/site-container";
-import { footerGroups, footerSocials } from "@/lib/footer";
+import { footerGroups, footerLegalLinks, footerSocials } from "@/lib/footer";
 
 export function SiteFooter() {
   return (
@@ -14,7 +15,6 @@ export function SiteFooter() {
         <div className="flex flex-col items-start justify-between gap-7 border-b border-[#e2dbd2] py-8 sm:flex-row sm:items-center sm:py-9 lg:py-10">
           <div className="flex flex-col items-start">
             <BrandLogo variant="footer" />
-            {/* <p className="mt-1.5 text-sm text-[#756a5e]">For every shade of you.</p> */}
           </div>
           <div className="flex items-center gap-4">
             <p className="mr-2 text-xs uppercase leading-relaxed tracking-[0.12em] text-[#847566]">A little closer.<br />A little more inspired.</p>
@@ -40,6 +40,9 @@ export function SiteFooter() {
         <div className="flex flex-col gap-5 border-t border-[#e2dbd2] py-6 text-xs leading-relaxed text-[#827466] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} HS by Saman. All rights reserved.</p>
           <p className="flex items-center gap-2"><MapPin aria-hidden="true" className="size-3.5" strokeWidth={1.5} />Pakistan · PKR</p>
+          <nav aria-label="Footer legal" className="flex flex-wrap gap-x-5 gap-y-2 [&_a]:inline-flex [&_a]:min-h-9 [&_a]:items-center [&_a:hover]:underline [&_a:hover]:underline-offset-4">
+            {footerLegalLinks.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+          </nav>
         </div>
       </SiteContainer>
     </footer>

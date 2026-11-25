@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseShopFilters, filterCollectionProducts, collectionLinks, sortOptions } from "../lib/catalog/collections.ts";
+import { parseShopFilters, filterCollectionProducts, collectionLinks, collections, productMatchesCollection, sortOptions } from "../lib/catalog/collections.ts";
 
 const products = [
   { id: "a", name: "Olive Modal", color: "Pistachio", fabric: "Modal", shade: "Green", price: 2850, stockStatus: "in-stock" },
@@ -10,6 +10,16 @@ const products = [
 const filter = (query) => filterCollectionProducts(products, parseShopFilters(new URLSearchParams(query)));
 
 test("default catalog preserves editorial order", () => assert.deepEqual(filter("").map((p) => p.id), ["a", "b", "c"]));
+test("sale and accessory collections match synced WooCommerce fields", () => {
+  const sale = collections.find(({ slug }) => slug === "sale");
+  const accessories = collections.find(({ slug }) => slug === "accessories");
+  const magnets = collections.find(({ slug }) => slug === "hijab-magnets");
+  assert.equal(productMatchesCollection(products[0], sale), false);
+  assert.equal(productMatchesCollection({ ...products[0], onSale: true }, sale), true);
+  assert.equal(productMatchesCollection(products[0], accessories), false);
+  assert.equal(productMatchesCollection({ ...products[0], taxonomySlugs: ["undercaps"] }, accessories), true);
+  assert.equal(productMatchesCollection({ ...products[0], taxonomySlugs: ["undercaps"] }, magnets), false);
+});
 test("invalid and duplicate URL values are normalized", () => {
   const parsed = parseShopFilters(new URLSearchParams("fabric=Modal&fabric=Modal&fabric=Invalid&shade=Unknown&sort=best-selling&price=-10"));
   assert.deepEqual(parsed.fabrics, ["Modal"]);

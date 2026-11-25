@@ -5,11 +5,15 @@ import type { CartSummary } from '@/lib/commerce/cart-types'
 export function CheckoutSummary ({
   cart,
   pending,
+  reviewed,
+  couponPending,
   canPay,
   error
 }: {
   cart: CartSummary
   pending: boolean
+  reviewed: boolean
+  couponPending: boolean
   canPay: boolean
   error: string
 }) {
@@ -51,10 +55,10 @@ export function CheckoutSummary ({
             </>
           ) : null}
           <dt className='text-[#71695d]'>Shipping</dt>
-          <dd>{cart.needsShipping ? cart.shipping : 'Not required'}</dd>
+          <dd>{reviewed ? (cart.needsShipping ? cart.shipping : 'Not required') : 'Check delivery to confirm'}</dd>
           <dt className='text-[#71695d]'>Tax</dt>
           <dd>{cart.tax}</dd>
-          <dt className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-base font-medium'>Total</dt>
+          <dt className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-base font-medium'>{reviewed ? 'Final total' : 'Estimated total'}</dt>
           <dd className='mt-1 border-t border-[#ded8ce] pt-4 font-heading text-lg font-medium'>{cart.total}</dd>
         </dl>
 
@@ -67,12 +71,13 @@ export function CheckoutSummary ({
 
         <button
           type='submit'
-          disabled={!canPay || pending}
+          disabled={!canPay || pending || couponPending}
           className='flex min-h-14 w-full items-center justify-center gap-3 rounded-md bg-[#302a23] px-5 text-sm font-medium uppercase tracking-[0.08em] text-white transition hover:bg-brand-gold-ink disabled:cursor-not-allowed disabled:opacity-45'
         >
-          {pending ? 'Placing your order…' : 'Place order'}
+          {reviewed ? (pending ? 'Placing your order…' : 'Place order') : (pending ? 'Checking delivery…' : 'Review delivery & total')}
           <ArrowRight className='size-4' />
         </button>
+        {reviewed ? <p role='status' className='mt-3 text-center text-xs text-[#71695d]'>Delivery and total confirmed for this address.</p> : null}
         {!canPay ? (
           <p className='mt-3 text-center text-xs leading-5 text-[#8a5f35]'>
             Complete the cart requirements and enable a WooCommerce payment method to place the order.

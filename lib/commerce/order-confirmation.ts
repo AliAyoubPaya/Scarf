@@ -2,6 +2,7 @@ import 'server-only'
 
 import { cookies } from 'next/headers'
 import { wooBaseUrl } from '@/lib/commerce/config'
+import { accountConfigured, requestAccount } from '@/lib/commerce/account'
 import { money } from '@/lib/commerce/cart-types'
 import { plainText } from '@/lib/commerce/normalize-product'
 
@@ -135,12 +136,16 @@ export async function getOrderConfirmation (orderId: number): Promise<OrderConfi
   const endpoint = new URL(`/wp-json/wc/store/v1/order/${orderId}`, wooBaseUrl())
   endpoint.searchParams.set('key', session.key)
   endpoint.searchParams.set('billing_email', session.email)
-  const response = await fetch(endpoint, {
+  let response = await fetch(endpoint, {
     headers: { 'Cache-Control': 'no-store' },
     cache: 'no-store',
     redirect: 'error',
     signal: AbortSignal.timeout(15000)
   })
+  if (response.status === 403 && accountConfigured()) {
+    // Woo's guest receipt stops working once checkout creates the customer.
+    response = await requestAccount('receipt', undefined, { id: orderId, key: session.key, email: session.email })
+  }
   if (!response.ok) return null
   const order = await response.json() as WooOrder
   if (order.id !== orderId || !order.totals) return null

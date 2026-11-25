@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "@/components/local/site-header";
+import { SiteFooter } from "@/components/local/site-footer";
+import { SiteContainer } from "@/components/local/site-container";
+import { helpPages } from "@/lib/help-pages";
+import { lookbooks } from "@/lib/lookbooks";
+
+const collectionSlug = "lookbooks";
+const collectionIntro = "Three ways to style a scarf with pieces you may already own. Pick a look for the day you have in mind.";
+
+export function generateStaticParams() {
+  return [collectionSlug, ...lookbooks.map(({ slug }) => slug), ...Object.keys(helpPages)].map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const edit = lookbooks.find((entry) => entry.slug === slug);
+  const help = Object.hasOwn(helpPages, slug) ? helpPages[slug] : undefined;
+  const title = slug === collectionSlug ? "Lookbooks" : edit?.title ?? help?.title;
+  if (!title) notFound();
+  return { title: `${title} — HS by Saman`, description: slug === collectionSlug ? collectionIntro : edit?.description ?? help?.intro };
+}
+
+function PageAction({ href, label }: { href: string; label: string }) {
+  return <Link href={href} className="inline-flex min-h-11 items-center gap-3 font-heading text-sm text-brand-gold-ink underline underline-offset-4">
+    {label}<ArrowRight aria-hidden="true" className="size-4" />
+  </Link>;
+}
+
+function ArticleSections({ sections }: { sections: { title: string; text: string }[] }) {
+  return <div className="divide-y divide-brand-gold-line [&_section]:py-6 [&_h2]:font-heading [&_h2]:text-xl [&_p]:mt-2 [&_p]:leading-7 [&_p]:text-[#686057]">
+    {sections.map(({ title, text }) => <section key={title}><h2>{title}</h2><p>{text}</p></section>)}
+  </div>;
+}
+
+export default async function ContentPage({ params }: PageProps<"/pages/[slug]">) {
+  const { slug } = await params;
+  const edit = lookbooks.find((entry) => entry.slug === slug);
+  const help = Object.hasOwn(helpPages, slug) ? helpPages[slug] : undefined;
+  if (slug !== collectionSlug && !edit && !help) notFound();
+
+  return <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
+    <SiteHeader />
+    <main className="py-12 sm:py-16 lg:py-20">
+      <SiteContainer>
+        {slug === collectionSlug ? <>
+          <header className="mx-auto mb-10 max-w-2xl text-center">
+            <h1 className="font-heading text-4xl tracking-tight sm:text-6xl">Lookbooks</h1>
+            <p className="mt-4 leading-7 text-[#686057]">{collectionIntro}</p>
+          </header>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {lookbooks.map((lookbook) => (
+              <Link key={lookbook.slug} href={`/pages/${lookbook.slug}`} className="group overflow-hidden rounded-xl border border-brand-gold-line bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink">
+                <div className="relative aspect-[4/5] bg-brand-gold-soft"><Image src={lookbook.image} alt={lookbook.imageAlt} fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 94vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.025] motion-reduce:transition-none" /></div>
+                <div className="p-5"><h2 className="font-heading text-2xl">{lookbook.title}</h2><p className="mt-2 leading-6 text-[#686057]">{lookbook.description}</p></div>
+              </Link>
+            ))}
+          </div>
+        </> : edit ? <article className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="relative order-2 aspect-[4/5] overflow-hidden rounded-xl bg-brand-gold-soft lg:order-1">
+            <Image src={edit.image} alt={edit.imageAlt} fill sizes="(min-width: 1024px) 47vw, 94vw" className="object-cover" />
+          </div>
+          <div className="lg:order-2">
+            <Link href="/pages/lookbooks" className="inline-flex min-h-11 items-center text-sm text-brand-gold-ink underline underline-offset-4">All lookbooks</Link>
+            <h1 className="mt-2 font-heading text-4xl tracking-tight sm:text-6xl">{edit.title}</h1>
+            <p className="mt-4 leading-7 text-[#686057]">{edit.description}</p>
+            <ArticleSections sections={edit.sections} />
+            <PageAction {...edit.shop} />
+          </div>
+        </article> : help ? <article className="mx-auto max-w-3xl">
+          <header className="mb-4 border-b border-brand-gold-line pb-7">
+            <h1 className="font-heading text-4xl tracking-tight sm:text-5xl">{help.title}</h1>
+            <p className="mt-4 text-lg leading-7 text-[#686057]">{help.intro}</p>
+          </header>
+          <ArticleSections sections={help.sections} />
+          <PageAction {...help.action} />
+        </article> : null}
+      </SiteContainer>
+    </main>
+    <SiteFooter />
+  </div>;
+}

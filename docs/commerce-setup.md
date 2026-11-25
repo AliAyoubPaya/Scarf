@@ -70,6 +70,7 @@ node --env-file=.env.local scripts/check-mongodb.mjs
 - Mutations require same-origin requests. Quantities are bounded and WooCommerce enforces stock/sold-individually rules. Pending UI state prevents double clicks; a failed checkout request can be retried without adding the same selection again. After an uncertain network mutation, refresh the bag before retrying.
 - The Next.js server keeps the WooCommerce `Cart-Token` in an HTTP-only cookie. The browser never receives WooCommerce API credentials, and WooCommerce revalidates prices, stock, shipping and totals before creating the order.
 - Exclude `/wp-json/wc/store/*` from WordPress/CDN caching. Do not log cart tokens or checkout request bodies.
+- Checkout first uses `PATCH /api/checkout` to review the address, delivery and total. The order request rechecks the WooCommerce cart against that review. A changed price, coupon or shipping rate requires another confirmation.
 - Configure rate limits at Vercel/WAF and WooCommerce for public cart endpoints before launch. These are not bypassed or disabled by the code.
 
 ## Required staging acceptance tests

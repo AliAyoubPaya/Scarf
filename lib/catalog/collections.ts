@@ -8,8 +8,11 @@ export const shades = [
   { name: "Brown", hex: "#896951" }, { name: "Black", hex: "#282724" },
   { name: "Printed", hex: "#b77b61" },
 ] as const;
-export type CollectionProduct = CatalogProduct & { fabric: Fabric; shade: string };
-export type Collection = { slug: string; title: string; description: string; fabric?: Fabric; tab?: ProductTabId; shade?: string; empty?: boolean };
+export type CollectionProduct = CatalogProduct & { fabric: Fabric; shade: string; taxonomySlugs?: string[]; onSale?: boolean };
+export type Collection = {
+  slug: string; title: string; description: string; fabric?: Fabric; tab?: ProductTabId; shade?: string;
+  taxonomy?: string[]; saleOnly?: boolean; emptyMessage?: string;
+};
 
 export const collections: Collection[] = [
   { slug: "all", title: "Scarves for every story.", description: "Quiet neutrals, expressive prints and beautiful drapes. Find the scarf that feels like you." },
@@ -21,9 +24,19 @@ export const collections: Collection[] = [
   { slug: "georgette", title: "Beautifully expressive.", description: "Add a little personality to your layers with the georgette edit.", fabric: "Georgette" },
   { slug: "occasion", title: "For your special moments.", description: "Discover an elegant finishing touch for the moments you dress up for.", tab: "occasion" },
   { slug: "best-sellers", title: "The community edit.", description: "Explore familiar favourites from our scarf collection.", tab: "best-sellers" },
-  { slug: "sale", title: "The sale edit.", description: "Explore available offers when they arrive. No offers are listed at the moment.", empty: true },
-  ...["accessories", "hijab-magnets", "undercaps", "gift-sets"].map((slug) => ({ slug, title: slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" "), description: "The finishing touches to your scarf wardrobe. This collection is being prepared.", empty: true })),
+  { slug: "sale", title: "The sale edit.", description: "Scarves and accessories with an active sale price.", saleOnly: true, emptyMessage: "There are no items on sale at the moment. You can still browse all available scarves." },
+  { slug: "accessories", title: "Accessories", description: "Small additions for the way you wear your scarves, from undercaps to magnets.", taxonomy: ["accessories", "hijab-magnets", "undercaps", "gift-sets"], emptyMessage: "There are no accessories listed right now. If you need help choosing what to wear with a scarf, get in touch." },
+  { slug: "hijab-magnets", title: "Hijab magnets", description: "A pin-free way to hold a drape in place. Check the product details for the clasp size and finish.", taxonomy: ["hijab-magnets"] },
+  { slug: "undercaps", title: "Undercaps", description: "An extra layer under your scarf. Look for a fit that feels secure without pulling around the hairline.", taxonomy: ["undercaps"] },
+  { slug: "gift-sets", title: "Gift sets", description: "Choose shades they already love. Check each set’s product page for the pieces included.", taxonomy: ["gift-sets"] },
 ];
+
+export function productMatchesCollection(product: CollectionProduct, collection: Collection) {
+  return (!collection.fabric || product.fabric === collection.fabric) &&
+    (!collection.tab || product.tabs.includes(collection.tab)) &&
+    (!collection.taxonomy || collection.taxonomy.some((slug) => product.taxonomySlugs?.includes(slug))) &&
+    (!collection.saleOnly || product.onSale === true);
+}
 
 export const collectionLinks = [
   { slug: "all", label: "All scarves" }, { slug: "new-in", label: "New in" },

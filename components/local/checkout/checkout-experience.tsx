@@ -16,9 +16,10 @@ import { CouponCode } from '@/components/local/cart/coupon-code'
 import {
   cartRequest,
   placeOrder,
+  reviewCheckout,
   type CheckoutDetails
 } from '@/lib/commerce/cart-client'
-import type { CartSummary } from '@/lib/commerce/cart-types'
+import type { CartSummary, CheckoutQuote } from '@/lib/commerce/cart-types'
 
 const fieldClass =
   'min-h-12 w-full rounded-md border border-[#ddd5c8] bg-white px-4 text-sm outline-none transition focus:border-brand-gold-ink focus:ring-2 focus:ring-brand-gold-soft'
@@ -50,6 +51,8 @@ export function CheckoutExperience () {
   const [details, setDetails] = useState(blank)
   const [loading, setLoading] = useState(true)
   const [pending, setPending] = useState(false)
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null)
+  const [couponPending, setCouponPending] = useState(false)
   const [error, setError] = useState('')
   const [complete, setComplete] = useState<{
     number: string
@@ -76,8 +79,10 @@ export function CheckoutExperience () {
       active = false
     }
   }, [])
-  const update = (key: keyof CheckoutDetails, value: string) =>
+  const update = (key: keyof CheckoutDetails, value: string) => {
+    if (key !== 'customerNote') setQuote(null)
     setDetails(current => ({ ...current, [key]: value }))
+  }
   const canPay = Boolean(
     cart &&
       cart.items.length &&
@@ -86,14 +91,27 @@ export function CheckoutExperience () {
   )
   async function submit (event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canPay || pending) return
+    if (!canPay || pending || couponPending) return
     setPending(true)
     setError('')
     try {
-      const result = await placeOrder(details)
+      if (!quote) {
+        const reviewed = await reviewCheckout(details)
+        setCart(reviewed.cart)
+        setQuote(reviewed)
+        return
+      }
+      const result = await placeOrder(details, quote.id)
+      if ('updatedQuote' in result) {
+        setCart(result.updatedQuote.cart)
+        setQuote(result.updatedQuote)
+        setError(result.message)
+        return
+      }
       if (result.redirectUrl) window.location.assign(result.redirectUrl)
       else setComplete({ number: result.orderNumber, status: result.status })
     } catch (reason) {
+      setQuote(null)
       setError(
         reason instanceof Error
           ? reason.message
@@ -180,12 +198,15 @@ export function CheckoutExperience () {
           Return to your bag
         </Link>
       </div>
-      <CouponCode cart={cart} onCartChange={setCart} className='mb-8 lg:max-w-xl' />
+      <CouponCode cart={cart} disabled={pending} onPendingChange={setCouponPending} onCartChange={nextCart => {
+        setCart(nextCart)
+        setQuote(null)
+      }} className='mb-8 lg:max-w-xl' />
       <form
         onSubmit={submit}
         className='grid items-start gap-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(21rem,0.75fr)] xl:gap-12'
       >
-        <div className='space-y-7'>
+        <fieldset disabled={pending} className='min-w-0 space-y-7'>
           <CheckoutPanel number='01' title='Contact information' description='We will use these details for your order confirmation.'>
             <div className='grid gap-4 sm:grid-cols-2'>
               <Field
@@ -335,10 +356,12 @@ export function CheckoutExperience () {
               and is never stored by this website.
             </p>
           </CheckoutPanel>
-        </div>
+        </fieldset>
         <CheckoutSummary
           cart={cart}
           pending={pending}
+          reviewed={Boolean(quote)}
+          couponPending={couponPending}
           canPay={canPay}
           error={error}
         />

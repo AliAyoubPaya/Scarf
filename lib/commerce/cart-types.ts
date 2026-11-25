@@ -16,6 +16,7 @@ export type CartSummary = {
   needsShipping: boolean;
   paymentMethods: string[];
 };
+export type CheckoutQuote = { id: string; cart: CartSummary };
 export const emptyCart: CartSummary = {
   ready: false,
   items: [],

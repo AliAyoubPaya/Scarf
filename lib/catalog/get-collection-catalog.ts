@@ -1,6 +1,6 @@
 import "server-only";
 
-import { collections, type CollectionProduct } from "@/lib/catalog/collections";
+import { collections, productMatchesCollection, type CollectionProduct } from "@/lib/catalog/collections";
 import { database } from "@/lib/db/mongodb";
 import type { StoredProduct } from "@/lib/commerce/sync";
 import { colorProductsFor } from "@/lib/catalog/product-colors";
@@ -18,5 +18,5 @@ export async function getCollectionCatalog(slug: string) {
   const collection = collections.find((entry) => entry.slug === slug);
   if (!collection) return null;
   const products = await getCatalogProducts();
-  return { collection, products: products.filter((product) => !collection.empty && (!collection.fabric || product.fabric === collection.fabric) && (!collection.tab || product.tabs.includes(collection.tab))) };
+  return { collection, products: products.filter((product) => productMatchesCollection(product, collection)) };
 }

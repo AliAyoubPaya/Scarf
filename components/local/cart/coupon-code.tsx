@@ -8,10 +8,14 @@ import type { CartSummary } from '@/lib/commerce/cart-types'
 export function CouponCode ({
   cart,
   onCartChange,
+  onPendingChange,
+  disabled = false,
   className = ''
 }: {
   cart: CartSummary
   onCartChange: (cart: CartSummary) => void
+  onPendingChange?: (pending: boolean) => void
+  disabled?: boolean
   className?: string
 }) {
   const [code, setCode] = useState('')
@@ -19,8 +23,9 @@ export function CouponCode ({
   const [error, setError] = useState('')
 
   async function update (method: 'POST' | 'DELETE', value: string) {
-    if (pending) return
+    if (disabled || pending) return
     setPending(value)
+    onPendingChange?.(true)
     setError('')
     try {
       const nextCart = await couponRequest(method, value)
@@ -30,6 +35,7 @@ export function CouponCode ({
       setError(reason instanceof Error ? reason.message : 'The coupon could not be updated.')
     } finally {
       setPending('')
+      onPendingChange?.(false)
     }
   }
 
@@ -64,7 +70,7 @@ export function CouponCode ({
         />
         <button
           type='submit'
-          disabled={!code.trim() || Boolean(pending)}
+          disabled={disabled || !code.trim() || Boolean(pending)}
           className='min-h-11 shrink-0 rounded-md bg-[#302a23] px-5 text-xs font-medium uppercase tracking-[0.08em] text-white transition hover:bg-brand-gold-ink disabled:cursor-not-allowed disabled:opacity-45'
         >
           {pending && !cart.coupons.some(coupon => coupon.code === pending) ? 'Applying…' : 'Apply'}
@@ -81,7 +87,7 @@ export function CouponCode ({
               <button
                 type='button'
                 aria-label={`Remove coupon ${coupon.code}`}
-                disabled={Boolean(pending)}
+                disabled={disabled || Boolean(pending)}
                 onClick={() => void update('DELETE', coupon.code)}
                 className='ml-1 flex size-6 items-center justify-center rounded-full hover:bg-white disabled:opacity-45'
               >

@@ -44,7 +44,7 @@ export function MobileNavigation({ onClose }: MobileNavigationProps) {
           </button>
         </div>
 
-        <form action="/search" role="search" className="flex h-[3.2rem] shrink-0 items-center border-b border-[#e5e2dc] px-5">
+        <form action="/collections/all" role="search" className="flex h-[3.2rem] shrink-0 items-center border-b border-[#e5e2dc] px-5">
           <label htmlFor="mobile-site-search" className="sr-only">Search scarves and accessories</label>
           <input id="mobile-site-search" name="q" type="search" placeholder="Search scarves and accessories…" className="min-w-0 flex-1 bg-transparent font-paragraph text-base italic outline-none placeholder:text-[#8a867f]" />
           <button type="submit" className="flex size-10 items-center justify-end" aria-label="Search">
@@ -104,7 +104,7 @@ export function MobileNavigation({ onClose }: MobileNavigationProps) {
             <div className="animate-in fade-in duration-150">
               <nav aria-label="Mobile navigation">
                 <ul className="divide-y divide-[#e7e4de]">
-                  {primaryNavigation.map((item) => (
+                  {[...primaryNavigation, { label: "My Account", href: "/account" }].map((item) => (
                     <li key={item.label}>
                       {item.menuId ? (
                         <button type="button" onClick={() => {

@@ -1,3 +1,5 @@
+import { lookbooks } from "./lookbooks";
+
 export type NavigationLink = { label: string; href: string };
 
 export type NavigationPromo = NavigationLink & {
@@ -7,7 +9,7 @@ export type NavigationPromo = NavigationLink & {
 };
 
 export type NavigationMenu = {
-  id: "shop";
+  id: "shop" | "lookbooks";
   label: string;
   href: string;
   groups: Array<{ label: string; links: NavigationLink[] }>;
@@ -31,6 +33,7 @@ export const navigationMenus: NavigationMenu[] = [
           { label: "Shop all", href: "/collections/all" },
           { label: "New in", href: "/collections/new-in" },
           { label: "Best sellers", href: "/collections/best-sellers" },
+          { label: "Sale", href: "/collections/sale" },
         ],
       },
       {
@@ -40,6 +43,15 @@ export const navigationMenus: NavigationMenu[] = [
           { label: "Modal", href: "/collections/modal" },
           { label: "Silk", href: "/collections/silk" },
           { label: "Jersey", href: "/collections/jersey" },
+        ],
+      },
+      {
+        label: "Accessories",
+        links: [
+          { label: "Shop accessories", href: "/collections/accessories" },
+          { label: "Hijab magnets", href: "/collections/hijab-magnets" },
+          { label: "Undercaps", href: "/collections/undercaps" },
+          { label: "Gift sets", href: "/collections/gift-sets" },
         ],
       },
     ],
@@ -67,10 +79,25 @@ export const navigationMenus: NavigationMenu[] = [
       },
     ],
   },
+  {
+    id: "lookbooks",
+    label: "Lookbooks",
+    href: "/pages/lookbooks",
+    groups: [{
+      label: "Curated edits",
+      links: [
+        { label: "All lookbooks", href: "/pages/lookbooks" },
+        ...lookbooks.map(({ slug, title }) => ({ label: title, href: `/pages/${slug}` })),
+      ],
+    }],
+    promos: lookbooks.map(({ slug, title, image, imageAlt }) => ({ label: title, href: `/pages/${slug}`, image, imageAlt })),
+  },
 ];
 
 export const primaryNavigation: PrimaryNavigationItem[] = [
   { label: "Shop", href: "/collections/all", menuId: "shop" },
+  { label: "Lookbooks", href: "/pages/lookbooks", menuId: "lookbooks" },
   { label: "Our story", href: "/pages/our-story" },
   { label: "Contact", href: "/pages/contact" },
+  { label: "Sale", href: "/collections/sale", accent: true },
 ];

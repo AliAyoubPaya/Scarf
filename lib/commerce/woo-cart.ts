@@ -12,6 +12,8 @@ type WooCart = {
   items_count: number; errors: { message: string }[];
   needs_payment: boolean;
   needs_shipping: boolean;
+  has_calculated_shipping?: boolean;
+  shipping_rates?: { shipping_rates: { rate_id: string; selected: boolean }[] }[];
   payment_methods: string[];
   totals: { total_items: string; total_discount: string; total_shipping: string; total_tax: string; total_price: string; currency_code: string; currency_minor_unit: number };
 };
