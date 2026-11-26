@@ -28,6 +28,12 @@ To temporarily hide a colour, set that WooCommerce product to Draft. To remove o
 
 Do not add several colour values to one simple product. The sync rejects that shape because every colour must retain its own URL and image gallery.
 
+## Edit the product accordions
+
+With HS Headless Checkout 0.4.0 or newer, open the specific colour product in WordPress and go to **Product data → Storefront accordions**. Edit **The finer details**, **Care for your scarf**, or **Delivery & exchanges**, then click **Update**. An empty field uses the storefront default. Each colour product has its own accordion content and URL.
+
+The product-update webhook fetches the saved fields from WooCommerce and writes them to MongoDB. If the site still shows the default, check the webhook delivery in WooCommerce and confirm the receiving deployment includes accordion support. Use the [protected product sync](commerce-setup.md#woocommerce-connection) with the product ID to refresh an existing snapshot after deployment.
+
 ## Checkout
 
 The customer stays on `/checkout` for contact details, delivery address and order summary. WooCommerce remains responsible for live totals, inventory and order creation. Only payment methods returned by the WooCommerce Store API are offered; raw card details are never posted to the Next.js application.

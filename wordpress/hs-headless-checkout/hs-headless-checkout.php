@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: HS Headless Checkout
- * Description: WooCommerce bridge and storefront colour-family management for the HS storefront.
- * Version: 0.3.0
+ * Description: WooCommerce bridge, storefront colour families and product accordion content.
+ * Version: 0.4.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  * WC requires at least: 10.7
@@ -36,6 +36,54 @@ add_action('woocommerce_admin_process_product_object', function ($product) {
         return;
     }
     $product->update_meta_data('_hs_color_group', $group);
+});
+
+function hs_storefront_accordion_fields() {
+    return array(
+        '_hs_accordion_details' => __('The finer details', 'hs-headless-checkout'),
+        '_hs_accordion_care' => __('Care for your scarf', 'hs-headless-checkout'),
+        '_hs_accordion_delivery' => __('Delivery & exchanges', 'hs-headless-checkout'),
+    );
+}
+
+add_filter('woocommerce_product_data_tabs', function ($tabs) {
+    $tabs['hs_storefront_accordions'] = array(
+        'label' => __('Storefront accordions', 'hs-headless-checkout'),
+        'target' => 'hs_storefront_accordions',
+        'class' => array('show_if_simple', 'show_if_variable'),
+        'priority' => 65,
+    );
+    return $tabs;
+});
+
+add_action('woocommerce_product_data_panels', function () {
+    global $product_object;
+    if (!$product_object instanceof WC_Product) return;
+
+    echo '<div id="hs_storefront_accordions" class="panel woocommerce_options_panel hidden"><div class="options_group">';
+    echo '<p class="form-field">' . esc_html__('Enter plain text for the storefront product page. Empty fields use the default text.', 'hs-headless-checkout') . '</p>';
+    foreach (hs_storefront_accordion_fields() as $key => $label) {
+        woocommerce_wp_textarea_input(array(
+            'id' => $key,
+            'label' => $label,
+            'value' => $product_object->get_meta($key, true, 'edit'),
+            'rows' => 5,
+        ));
+    }
+    echo '</div></div>';
+});
+
+add_action('woocommerce_admin_process_product_object', function ($product) {
+    foreach (hs_storefront_accordion_fields() as $key => $label) {
+        if (!isset($_POST[$key]) || !is_string($_POST[$key])) continue;
+
+        $value = trim(sanitize_textarea_field(wp_unslash($_POST[$key])));
+        if ($value === '') {
+            $product->delete_meta_data($key);
+        } else {
+            $product->update_meta_data($key, $value);
+        }
+    }
 });
 
 function hs_checkout_secret() {

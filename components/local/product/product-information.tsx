@@ -271,10 +271,8 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
               <dt>Product reference</dt>
               <dd>HS-{product.source.externalId}</dd>
             </dl>
-            <p className='mt-4 text-xs leading-5'>
-              Please confirm exact composition and dimensions with our team.
-              Colours can appear different in photographs and on different
-              screens.
+            <p className='mt-4 whitespace-pre-line wrap-anywhere text-xs leading-5'>
+              {product.accordions?.details ?? 'Please confirm exact composition and dimensions with our team. Colours can appear different in photographs and on different screens.'}
             </p>
           </div>
         </details>
@@ -283,10 +281,8 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             Care for your scarf
             <ChevronDown />
           </summary>
-          <div>
-            Always follow the care label supplied with your scarf. Ask our team
-            for fabric-specific washing and ironing instructions before
-            cleaning.
+          <div className='whitespace-pre-line wrap-anywhere'>
+            {product.accordions?.care ?? 'Always follow the care label supplied with your scarf. Ask our team for fabric-specific washing and ironing instructions before cleaning.'}
           </div>
         </details>
         <details open={openDetail === 'delivery'}>
@@ -295,15 +291,21 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
             <ChevronDown />
           </summary>
           <div>
-            Shipping options and charges are calculated in WooCommerce checkout.
-            For exchange eligibility and delivery estimates,{' '}
-            <Link
-              href='/pages/contact'
-              className='text-brand-gold-ink underline underline-offset-4'
-            >
-              talk to our team
-            </Link>{' '}
-            before ordering.
+            {product.accordions?.delivery ? (
+              <p className='whitespace-pre-line wrap-anywhere'>{product.accordions.delivery}</p>
+            ) : (
+              <>
+                Shipping options and charges are calculated in WooCommerce checkout.
+                For exchange eligibility and delivery estimates,{' '}
+                <Link
+                  href='/pages/contact'
+                  className='text-brand-gold-ink underline underline-offset-4'
+                >
+                  talk to our team
+                </Link>{' '}
+                before ordering.
+              </>
+            )}
           </div>
         </details>
       </div>

@@ -19,6 +19,11 @@ export type CatalogProduct = {
   name: string;
   description?: string;
   shortDescription?: string;
+  accordions?: {
+    details?: string;
+    care?: string;
+    delivery?: string;
+  };
   color: string;
   price: number;
   currency: "PKR";

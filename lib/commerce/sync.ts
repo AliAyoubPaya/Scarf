@@ -19,11 +19,16 @@ async function wooRead(path: string) {
   if (!key || !secret) throw new Error("WooCommerce sync credentials are missing.");
   const endpoint = new URL(`${wooBaseUrl()}/wp-json/wc/v3/${path}`);
   const headers = { Authorization: `Basic ${Buffer.from(`${key}:${secret}`).toString("base64")}` };
+  let response: Response;
   try {
-    return await fetch(endpoint, { headers, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
+    response = await fetch(endpoint, { headers, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) });
   } catch {
     throw new Error("WooCommerce request failed.");
   }
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(`WooCommerce refused catalog access (HTTP ${response.status}). Check that the configured REST API key has read access to the configured store.`);
+  }
+  return response;
 }
 export async function syncProduct(id: number) {
   const fetchedAt = new Date();
