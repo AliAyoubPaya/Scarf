@@ -4,9 +4,9 @@ import { footerSocials } from "@/lib/footer";
 
 export function AboutCommunity() {
   return (
-    <section aria-labelledby="about-community-title" className="pb-16 sm:pb-20">
+    <section aria-labelledby="about-community-title" className="pb-(--site-section-space)">
       <SiteContainer>
-        <div className="flex flex-col justify-between gap-8 rounded-[1.75rem] bg-[#eae0d5] px-6 py-10 sm:p-12 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-(--site-block-space) rounded-2xl bg-[#eae0d5] p-(--site-block-space) lg:flex-row lg:items-center">
           <div className="max-w-xl">
             <p className="text-xs uppercase tracking-[0.18em] text-brand-gold-ink">Let’s keep in touch</p>
             <h2 id="about-community-title" className="mt-4 text-3xl font-normal leading-tight tracking-[-0.025em] sm:text-4xl">We’re here for you.<br />And your next favourite scarf.</h2>

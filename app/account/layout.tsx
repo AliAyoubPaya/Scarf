@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AccountLayout({ children }: { children: ReactNode }) {
   return <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
     <SiteHeader />
-    <main className="py-12 sm:py-20">
+    <main className="py-(--site-section-space)">
       <SiteContainer>{accountConfigured() ? children : <section className="mx-auto max-w-lg rounded-xl border border-brand-gold-line bg-white p-7 sm:p-10">
         <h1 className="font-heading text-4xl">My Account</h1>
         <p className="mt-4 text-[#71695d]">Customer sign-in is not available yet. You can still place an order as a guest and get an order number at checkout.</p>

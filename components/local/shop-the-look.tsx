@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
+import { useState, type CSSProperties } from "react";
 
+import { SliderControls } from "@/components/local/slider-controls";
 import type { CatalogProduct } from "@/lib/catalog/products";
 
 type ShopTheLookProps = {
@@ -12,9 +13,9 @@ type ShopTheLookProps = {
 };
 
 const hotspotPositions = [
-  { left: "62%", top: "34%" },
-  { left: "72%", top: "54%" },
-  { left: "52%", top: "72%" },
+  { left: "62%", top: "34%", mobileTop: "48%" },
+  { left: "72%", top: "54%", mobileTop: "63%" },
+  { left: "52%", top: "72%", mobileTop: "72%" },
 ];
 
 export function ShopTheLook({ products }: ShopTheLookProps) {
@@ -23,123 +24,28 @@ export function ShopTheLook({ products }: ShopTheLookProps) {
 
   if (!activeProduct) return null;
 
-  const selectPreviousProduct = () => {
-    setActiveProductIndex((current) =>
-      current === 0 ? products.length - 1 : current - 1,
-    );
-  };
-
-  const selectNextProduct = () => {
-    setActiveProductIndex((current) => (current + 1) % products.length);
+  const move = (direction: -1 | 1) => {
+    setActiveProductIndex((current) => Math.max(0, Math.min(current + direction, products.length - 1)));
   };
 
   return (
     <section
-      className="grid overflow-hidden bg-[#f5f5f3] text-[#26251f] lg:min-h-[760px] lg:grid-cols-2 xl:min-h-[820px]"
+      className="grid justify-items-center bg-[#f5f5f3] px-[var(--site-gutter)] py-(--site-section-space) text-[#26251f] lg:min-h-[clamp(36rem,45vw,44rem)] lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:px-0 lg:py-0"
       aria-labelledby="shop-the-look-title"
     >
-      <div className="flex items-center justify-center px-[var(--site-gutter)] py-16 sm:py-20 lg:py-24">
-        <div className="w-full max-w-[520px]">
-          <header className="text-center">
-            <h2
-              id="shop-the-look-title"
-              className="font-heading text-[0.93rem] font-medium uppercase tracking-[0.12em] sm:text-base"
-            >
-              Shop the look
-            </h2>
-            <span
-              aria-hidden="true"
-              className="mx-auto mt-4 block h-0.5 w-8 bg-brand-gold"
-            />
-          </header>
+      <header className="mb-(--site-block-space) text-center lg:col-start-1 lg:row-start-2">
+        <h2 id="shop-the-look-title" className="font-heading text-(length:--site-title-section) font-medium uppercase leading-tight tracking-[0.1em]">
+          Shop the look
+        </h2>
+        <span aria-hidden="true" className="mx-auto mt-2.5 block h-0.5 w-8 bg-brand-gold" />
+      </header>
 
-          <div className="relative mx-auto mt-12 w-full max-w-[500px]">
-            <div
-              key={activeProduct.id}
-              id="shop-the-look-product"
-              className="animate-in fade-in mx-auto w-[calc(100%-5rem)] max-w-[350px] bg-white p-3 duration-300 sm:p-5"
-            >
-              <Link
-                href={`/products/${activeProduct.slug}`}
-                className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink"
-              >
-                <div className="relative aspect-[9/10] overflow-hidden bg-[#f1f0ed]">
-                  <Image
-                    src={activeProduct.images[0].src}
-                    alt={activeProduct.images[0].alt}
-                    fill
-                    sizes="(max-width: 639px) 72vw, 330px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.015]"
-                  />
-                </div>
-                <div className="px-2 pb-1 pt-5 text-center [&_p]:font-paragraph">
-                  <h3 className="font-heading text-[0.95rem] font-medium leading-snug sm:text-base">
-                    {activeProduct.name}
-                  </h3>
-                  <p className="mt-1 text-[0.78rem] text-[#3e3c37] sm:text-sm">
-                    {activeProduct.color} <span aria-hidden="true">|</span> Rs. {activeProduct.price.toLocaleString("en-PK")}
-                  </p>
-                </div>
-              </Link>
-            </div>
-
-            <button
-              type="button"
-              aria-label="Show previous look product"
-              onClick={selectPreviousProduct}
-              className="absolute left-1 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#292823] shadow-[0_5px_20px_rgba(35,31,25,0.08)] transition hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-gold-ink sm:left-3"
-            >
-              <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              aria-label="Show next look product"
-              onClick={selectNextProduct}
-              className="absolute right-1 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#292823] shadow-[0_5px_20px_rgba(35,31,25,0.08)] transition hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-gold-ink sm:right-3"
-            >
-              <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
-            </button>
-          </div>
-
-          <div
-            className="mx-auto mt-10 flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2.5"
-            role="tablist"
-            aria-label="Choose a look product"
-          >
-            {products.map((product, index) => (
-              <button
-                key={product.id}
-                type="button"
-                role="tab"
-                aria-selected={index === activeProductIndex}
-                aria-controls="shop-the-look-product"
-                aria-label={`Show ${product.name}`}
-                onClick={() => setActiveProductIndex(index)}
-                className="flex size-4 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`rounded-full transition-all ${
-                    index === activeProductIndex
-                      ? "size-1.5 bg-brand-gold-ink"
-                      : "size-1 bg-[#bdbab3]"
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="sr-only" aria-live="polite">
-            {activeProduct.name} selected
-          </p>
-        </div>
-      </div>
-
-      <div className="relative min-h-[500px] overflow-hidden sm:min-h-[620px] lg:min-h-full">
+      <div className="relative aspect-[4/3] w-full max-w-[44rem] overflow-hidden rounded-xl bg-[#392719] sm:aspect-[16/9] lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:aspect-auto lg:max-w-none lg:rounded-none">
         <Image
           src="/images/shop-the-look-cocoa-modal.png"
           alt="Woman wearing the Cocoa Cloud Modal Hijab in a warm walnut interior"
           fill
-          sizes="(max-width: 1023px) 100vw, 50vw"
+          sizes="(max-width: 767px) 94vw, (max-width: 1023px) 704px, 50vw"
           className="object-cover object-[56%_center]"
         />
 
@@ -155,24 +61,82 @@ export function ShopTheLook({ products }: ShopTheLookProps) {
               aria-pressed={isActive}
               aria-controls="shop-the-look-product"
               onClick={() => setActiveProductIndex(index)}
-              style={position}
-              className={`absolute z-10 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-[0_5px_20px_rgba(31,22,15,0.25)] outline-none transition duration-200 before:absolute before:inset-0 before:rounded-full before:bg-white/35 before:content-[''] hover:scale-110 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#473020] motion-reduce:before:animate-none ${
+              style={{ left: position.left, "--hotspot-top": position.mobileTop, "--desktop-hotspot-top": position.top } as CSSProperties}
+              className={`site-icon-control absolute top-(--hotspot-top) z-10 size-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer border shadow-sm focus-visible:outline-white lg:top-(--desktop-hotspot-top) lg:size-10 ${
                 isActive
-                  ? "scale-105 before:animate-ping"
-                  : "before:opacity-0"
+                  ? "border-brand-gold-line bg-brand-gold-soft text-brand-gold-ink"
+                  : "border-white/60 bg-white/95 text-[#34261d] hover:bg-brand-gold-soft hover:text-brand-gold-ink"
               }`}
             >
-              <span
-                aria-hidden="true"
-                className={`relative flex items-center justify-center rounded-full text-[#34261d] transition-all ${
-                  isActive ? "size-4 text-brand-gold-ink" : "size-1.5 bg-[#34261d]"
-                }`}
-              >
-                {isActive ? <X className="size-3" strokeWidth={1.6} /> : null}
-              </span>
+              {isActive ? <Check aria-hidden="true" className="size-4" strokeWidth={1.8} /> : <Plus aria-hidden="true" className="size-4" strokeWidth={1.8} />}
             </button>
           );
         })}
+      </div>
+
+      <div className="mt-3 w-full max-w-[44rem] lg:col-start-1 lg:row-start-3 lg:mt-0 lg:max-w-[500px] lg:px-3">
+        <div id="shop-the-look-product" className="relative">
+          <Link
+            key={activeProduct.id}
+            href={`/products/${activeProduct.slug}`}
+            className="image-hover-trigger grid grid-cols-[clamp(3.5rem,19vw,6rem)_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-[#e7e0d3] bg-white p-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300 lg:mx-auto lg:block lg:w-[calc(100%-5rem)] lg:max-w-[350px] lg:rounded-none lg:border-0 lg:p-5"
+          >
+            <div className="relative aspect-[9/10] overflow-hidden rounded-lg bg-[#f1f0ed] lg:rounded-none">
+              <Image
+                src={activeProduct.images[0].src}
+                alt={activeProduct.images[0].alt}
+                fill
+                sizes="(max-width: 1023px) 96px, 310px"
+                className="image-hover-zoom object-cover [--image-hover-scale:1.015]"
+              />
+            </div>
+            <div className="min-w-0 lg:px-2 lg:pb-1 lg:pt-5 lg:text-center">
+              <h3 className="font-heading text-(length:--site-text-copy) font-medium leading-snug break-words">
+                {activeProduct.name}
+              </h3>
+              <p className="mt-1 font-paragraph text-(length:--site-text-control) text-[#3e3c37]">
+                {activeProduct.color} <span aria-hidden="true">·</span>{" "}
+                <span className="whitespace-nowrap">Rs. {activeProduct.price.toLocaleString("en-PK")}</span>
+              </p>
+            </div>
+            <ArrowUpRight aria-hidden="true" className="size-4 text-brand-gold-ink lg:hidden" strokeWidth={1.6} />
+          </Link>
+
+          {products.length > 1 ? (
+            <SliderControls
+              canPrevious={activeProductIndex > 0}
+              canNext={activeProductIndex < products.length - 1}
+              previousLabel="Show previous look product"
+              nextLabel="Show next look product"
+              onMove={move}
+              sideFrom="lg"
+              className="mt-3 lg:absolute lg:inset-x-1 lg:top-1/2 lg:z-10 lg:mt-0 lg:-translate-y-1/2"
+            >
+              <span aria-hidden="true" className="min-w-8 text-center text-(length:--site-text-label) text-[#625a50] tabular-nums lg:hidden">
+                {activeProductIndex + 1} / {products.length}
+              </span>
+            </SliderControls>
+          ) : null}
+        </div>
+
+        {products.length > 1 ? (
+          <div className="mx-auto mt-(--site-block-space) hidden w-fit items-center rounded-full bg-white px-2 lg:flex" role="group" aria-label="Choose a look product">
+            {products.map((product, index) => (
+              <button
+                key={product.id}
+                type="button"
+                aria-pressed={index === activeProductIndex}
+                aria-controls="shop-the-look-product"
+                aria-label={`Select ${product.name}`}
+                onClick={() => setActiveProductIndex(index)}
+                className="site-icon-control size-8 cursor-pointer hover:bg-brand-gold-soft"
+              >
+                <span aria-hidden="true" className={`rounded-full ${index === activeProductIndex ? "size-1.5 bg-brand-gold-ink" : "size-1 bg-[#bdbab3]"}`} />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <p className="sr-only" aria-live="polite">{activeProduct.name}, {activeProductIndex + 1} of {products.length}</p>
       </div>
     </section>
   );

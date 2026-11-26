@@ -9,7 +9,7 @@ const values = [
 
 export function AboutValues() {
   return (
-    <section aria-labelledby="about-values-title" className="bg-[#f3ede6] py-14 sm:py-20">
+    <section aria-labelledby="about-values-title" className="bg-[#f3ede6] py-(--site-section-space)">
       <SiteContainer>
         <div className="mb-9 max-w-xl sm:mb-12">
           <p className="text-xs uppercase tracking-[0.18em] text-brand-gold-ink">What matters to us</p>

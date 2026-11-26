@@ -10,7 +10,6 @@ import {
   LockKeyhole,
   Minus,
   Plus,
-  Share2,
   ShoppingBag
 } from 'lucide-react'
 import type { CollectionProduct } from '@/lib/catalog/collections'
@@ -78,40 +77,11 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
       setPending(null)
     }
   }
-  async function share () {
-    try {
-      if (navigator.share)
-        await navigator.share({
-          title: product.name,
-          url: window.location.href
-        })
-      else {
-        await navigator.clipboard.writeText(window.location.href)
-        setNotice('Product link copied.')
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError'))
-        setNotice(
-          'Copy the page address from your browser to share this scarf.'
-        )
-    }
-  }
-
   return (
     <div className='min-w-0 md:pt-4 [&_button]:disabled:cursor-not-allowed [&_button]:disabled:opacity-45'>
-      <div className='flex items-center justify-between gap-3'>
-        <p className='text-[0.65rem] uppercase tracking-[0.2em] text-brand-gold-ink'>
-          HS by Saman / {product.fabric}
-        </p>
-        <button
-          type='button'
-          aria-label='Share this scarf'
-          onClick={share}
-          className='flex size-11 shrink-0 items-center justify-center rounded-full border border-brand-gold-line hover:bg-brand-gold-soft'
-        >
-          <Share2 className='size-4' strokeWidth={1.5} />
-        </button>
-      </div>
+      <p className='text-(length:--site-text-label) uppercase tracking-[0.14em] text-brand-gold-ink'>
+        HS by Saman / {product.fabric}
+      </p>
       <h1 className='mt-3 max-w-lg font-heading text-[2.15rem] font-light leading-[1.12] tracking-[-0.035em] sm:text-4xl lg:text-[2.8rem]'>
         {product.name}
       </h1>
@@ -120,10 +90,10 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         aria-live='polite'
       >
         <div>
-          <p className='text-[0.62rem] uppercase tracking-[0.16em] text-[#82796a]'>Price</p>
+          <p className='text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#82796a]'>Price</p>
           <p className='mt-1 font-heading text-[1.65rem] font-medium leading-none tracking-[-0.02em]'>{price}</p>
         </div>
-        <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-[0.7rem] font-medium ${canBuy ? 'border-[#d9dfcf] bg-[#f3f6ed] text-[#4f6042]' : 'border-[#d8cfc1] bg-white text-[#756c60]'}`}>
+        <span className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-(length:--site-text-label) font-medium ${canBuy ? 'border-[#d9dfcf] bg-[#f3f6ed] text-[#4f6042]' : 'border-[#d8cfc1] bg-white text-[#756c60]'}`}>
           {canBuy ? <CircleCheck className='size-3.5' strokeWidth={1.6} /> : <span className='size-1.5 rounded-full bg-current' />}
           {soldOut
             ? 'Sold out in this shade'
@@ -224,14 +194,14 @@ export function ProductInformation ({ product, variant, colors, ready }: Props) 
         {pending === 'checkout' ? 'Opening checkout…' : 'Buy now'}
         <ArrowRight className='size-4' />
       </button>
-      <p className='mt-3 text-center text-xs leading-5 text-[#82796a]'>
-        {ready && product.commerce?.synced
-          ? 'Secure checkout on our WooCommerce store. Delivery and taxes are confirmed at checkout.'
-          : 'Online shopping is being connected. Explore colours now; checkout will be available once the store is ready.'}
-      </p>
+      {!(ready && product.commerce?.synced) ? (
+        <p className='mt-3 text-center text-xs leading-5 text-[#82796a]'>
+          Online shopping is being connected. Explore colours now; checkout will be available once the store is ready.
+        </p>
+      ) : null}
       <div
         aria-live='polite'
-        className='mt-3 text-sm leading-6 text-brand-gold-ink'
+        className='mt-3 text-sm leading-6 text-brand-gold-ink empty:mt-0'
       >
         {notice}
         {added ? (

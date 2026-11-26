@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { CatalogProductCard } from "@/components/local/catalog-product-card";
 import { SiteContainer } from "@/components/local/site-container";
+import { SliderControls } from "@/components/local/slider-controls";
+import { useSliderRail } from "@/components/local/use-slider-rail";
 
 import type {
   CatalogProduct,
@@ -19,17 +20,11 @@ type ProductTabsProps = {
 
 export function ProductTabs({ tabs, products }: ProductTabsProps) {
   const [activeTab, setActiveTab] = useState<ProductTabId>(tabs[0].id);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
   const visibleProducts = useMemo(
     () => products.filter((product) => product.tabs.includes(activeTab)),
     [activeTab, products],
   );
-
-  const selectTab = (tabId: ProductTabId) => {
-    setActiveTab(tabId);
-    scrollerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  };
+  const { railRef, scroll, canPrevious, canNext } = useSliderRail(visibleProducts.length, activeTab);
 
   const moveTabFocus = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -42,41 +37,31 @@ export function ProductTabs({ tabs, products }: ProductTabsProps) {
     const nextIndex = (currentIndex + direction + tabs.length) % tabs.length;
     const nextTab = tabs[nextIndex];
 
-    selectTab(nextTab.id);
+    setActiveTab(nextTab.id);
     document.getElementById(`catalog-tab-${nextTab.id}`)?.focus();
-  };
-
-  const scrollProducts = (direction: -1 | 1) => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-
-    scroller.scrollBy({
-      left: scroller.clientWidth * 0.82 * direction,
-      behavior: "smooth",
-    });
   };
 
   return (
     <section
-      className="overflow-hidden bg-white py-16 text-[#26251f] sm:py-20 lg:py-24"
+      className="overflow-hidden bg-white py-(--site-section-space) text-[#26251f]"
       aria-labelledby="signature-scarves-title"
     >
       <SiteContainer width="full">
         <header className="text-center">
           <h2
             id="signature-scarves-title"
-            className="font-heading text-[0.93rem] font-medium uppercase tracking-[0.12em] sm:text-base"
+            className="font-heading text-(length:--site-title-section) font-medium uppercase leading-tight tracking-[0.1em]"
           >
             Signature Scarves
           </h2>
           <span
             aria-hidden="true"
-            className="mx-auto mt-4 block h-0.5 w-8 bg-brand-gold"
+            className="mx-auto mt-2.5 block h-0.5 w-8 bg-brand-gold"
           />
         </header>
 
         <div
-          className="mt-10 flex items-center justify-center gap-1 sm:mt-12 sm:gap-2 [&_button]:min-h-11 [&_button]:whitespace-nowrap [&_button]:rounded-full [&_button]:px-3 [&_button]:font-heading [&_button]:text-[0.7rem] [&_button]:font-medium [&_button]:uppercase [&_button]:tracking-[0.12em] [&_button]:transition-colors sm:[&_button]:px-5 sm:[&_button]:text-xs"
+          className="mt-3 flex flex-wrap items-center justify-center gap-x-1 sm:mt-4 sm:gap-x-1.5"
           role="tablist"
           aria-label="Shop scarves by collection"
         >
@@ -89,15 +74,13 @@ export function ProductTabs({ tabs, products }: ProductTabsProps) {
               aria-selected={activeTab === tab.id}
               aria-controls="catalog-products-panel"
               tabIndex={activeTab === tab.id ? 0 : -1}
-              className={
-                activeTab === tab.id
-                  ? "bg-brand-gold-soft text-brand-gold-ink ring-1 ring-inset ring-brand-gold-line"
-                  : "bg-transparent text-[#5e5b53] hover:bg-brand-gold-soft hover:text-brand-gold-ink"
-              }
-              onClick={() => selectTab(tab.id)}
+              className="group inline-flex min-h-11 cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-gold-ink lg:min-h-9"
+              onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => moveTabFocus(event, index)}
             >
-              {tab.label}
+              <span className="inline-flex min-h-8 items-center rounded-full border border-transparent px-2.5 text-(length:--site-text-control) font-medium leading-none whitespace-nowrap text-[#5e5b53] transition-colors duration-200 group-hover:bg-brand-gold-soft/65 group-hover:text-brand-gold-ink group-aria-selected:border-brand-gold-line group-aria-selected:bg-brand-gold-soft group-aria-selected:text-brand-gold-ink motion-reduce:transition-none sm:px-3">
+                {tab.label}
+              </span>
             </button>
           ))}
         </div>
@@ -106,38 +89,26 @@ export function ProductTabs({ tabs, products }: ProductTabsProps) {
           id="catalog-products-panel"
           role="tabpanel"
           aria-labelledby={`catalog-tab-${activeTab}`}
-          className="relative mt-10 sm:mt-12"
+          className="relative mt-3 sm:mt-4"
         >
           <div
-            ref={scrollerRef}
-            className="grid snap-x snap-mandatory auto-cols-[84%] grid-flow-col gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] sm:auto-cols-[46%] sm:gap-5 lg:auto-cols-[calc((100%-4.5rem)/4)] lg:gap-6 [&::-webkit-scrollbar]:hidden"
+            key={activeTab}
+            ref={railRef}
+            className="grid snap-x snap-mandatory auto-cols-[84%] grid-flow-col gap-3 overflow-x-auto pb-1 scrollbar-none sm:auto-cols-[calc((100%-1rem)/2)] sm:gap-4 lg:auto-cols-[calc((100%-4.5rem)/4)] lg:gap-6 [&::-webkit-scrollbar]:hidden"
           >
             {visibleProducts.map((product) => (
               <div key={product.id} className="snap-start">
                 <CatalogProductCard
                   product={product}
-                  imageSizes="(max-width: 639px) 84vw, (max-width: 1023px) 46vw, 24vw"
+                  imageSizes="(max-width: 639px) 84vw, (max-width: 1023px) 48vw, 24vw"
                 />
               </div>
             ))}
           </div>
 
-          <button
-            type="button"
-            aria-label="Show previous products"
-            onClick={() => scrollProducts(-1)}
-            className="absolute left-2 top-[38%] z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-[#2d2c27] shadow-[0_5px_24px_rgba(39,37,31,0.12)] backdrop-blur-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink sm:left-3 sm:size-11"
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            aria-label="Show next products"
-            onClick={() => scrollProducts(1)}
-            className="absolute right-2 top-[38%] z-40 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/92 text-[#2d2c27] shadow-[0_5px_24px_rgba(39,37,31,0.12)] backdrop-blur-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink sm:right-3 sm:size-11"
-          >
-            <ChevronRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
-          </button>
+          {visibleProducts.length > 1 ? (
+            <SliderControls canPrevious={canPrevious} canNext={canNext} previousLabel="Show previous products" nextLabel="Show next products" onMove={scroll} sideFrom="lg" className="mt-3 lg:absolute lg:inset-x-3 lg:top-[38%] lg:z-40 lg:mt-0 lg:-translate-y-1/2" />
+          ) : null}
         </div>
       </SiteContainer>
     </section>

@@ -3,9 +3,9 @@ import { SiteContainer } from "@/components/local/site-container";
 
 export function AboutStory() {
   return (
-    <section id="our-perspective" aria-labelledby="about-story-title" className="scroll-mt-36 pb-16 sm:pb-24">
+    <section id="our-perspective" aria-labelledby="about-story-title" className="scroll-mt-36 pb-(--site-section-space)">
       <SiteContainer>
-        <div className="grid items-center gap-9 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+        <div className="grid items-center gap-(--site-block-space) lg:grid-cols-[0.9fr_1.1fr] lg:gap-(--site-section-space)">
           <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-[#e9e0d5]">
             <Image src="/images/footer-scarf-still-life.png" alt="Blush, ivory and cocoa scarves, folded and draped to show their texture" fill sizes="(min-width: 1440px) 580px, (min-width: 1024px) 45vw, 100vw" className="object-cover object-[65%_center]" />
           </div>

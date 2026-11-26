@@ -39,7 +39,7 @@ export function CatalogProductCard({
 
   return (
     <article
-      className="group min-w-0"
+      className="image-hover-trigger group min-w-0"
       onMouseEnter={() => setIsPreviewing(true)}
       onMouseLeave={stopPreview}
       onFocusCapture={() => setIsPreviewing(true)}
@@ -57,20 +57,23 @@ export function CatalogProductCard({
           className="absolute inset-0 z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-gold-ink"
           aria-label={`View ${product.name}`}
         >
-          {product.images.map((image, index) => (
-            <Image
-              key={image.src}
-              src={image.src}
-              alt={index === currentImage ? image.alt : ""}
-              fill
-              sizes={imageSizes}
-              className={`object-cover transition-[opacity,transform] duration-500 ease-out ${
-                index === currentImage
-                  ? "scale-100 opacity-100"
-                  : "scale-[1.015] opacity-0"
-              }`}
-            />
-          ))}
+          <span className="image-hover-zoom pointer-events-none absolute inset-0 [--image-hover-scale:1.015]">
+            {product.images.map((image, index) => (
+              <Image
+                key={image.src}
+                src={image.src}
+                alt={index === currentImage ? image.alt : ""}
+                fill
+                sizes={imageSizes}
+                // Let the incoming photo cover the outgoing one before hiding it.
+                className={`object-cover transition-opacity ease-out motion-reduce:transition-none ${
+                  index === currentImage
+                    ? "z-10 opacity-100 duration-500"
+                    : "z-0 opacity-0 delay-500 duration-0"
+                }`}
+              />
+            ))}
+          </span>
         </Link>
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 motion-reduce:hidden sm:inset-x-4 sm:top-4">
@@ -85,7 +88,7 @@ export function CatalogProductCard({
                   className="block size-full origin-left animate-[catalog-preview-progress_3200ms_linear_forwards] bg-white"
                   onAnimationEnd={() =>
                     setCurrentImage((current) =>
-                      current === product.images.length - 1 ? 0 : current + 1,
+                      Math.min(current + 1, product.images.length - 1),
                     )
                   }
                 />
@@ -97,17 +100,17 @@ export function CatalogProductCard({
         </div>
 
         {product.stockStatus === "sold-out" ? (
-          <span className="absolute right-3 top-3 z-30 bg-white px-3 py-2 font-heading text-[0.66rem] font-medium uppercase tracking-[0.12em] text-[#292823] sm:right-4 sm:top-4">
+          <span className="absolute right-3 top-3 z-30 bg-white px-2.5 py-1.5 font-heading text-(length:--site-text-label) font-medium leading-none text-[#292823] sm:right-4 sm:top-4">
             Sold out
           </span>
         ) : (
           <button
             type="button"
             onClick={onQuickView ?? handleQuickAdd}
-            className={`absolute inset-x-3 bottom-3 z-30 flex translate-y-0 items-center justify-center bg-white px-4 font-heading font-medium uppercase tracking-[0.13em] text-[#292823] shadow-[0_6px_24px_rgba(35,32,25,0.12)] transition duration-300 hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink md:translate-y-[calc(100%+0.75rem)] md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${
+            className={`absolute inset-x-3 bottom-3 z-30 flex translate-y-0 items-center justify-center bg-white px-1 text-center font-heading font-medium leading-tight text-[#292823] shadow-[0_6px_24px_rgba(35,32,25,0.12)] transition-[translate,opacity,background-color,color] duration-300 hover:bg-brand-gold-ink hover:text-white motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink md:translate-y-[calc(100%+0.75rem)] md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${
               compact
-                ? "min-h-10 text-[0.62rem] sm:min-h-11 sm:text-[0.66rem]"
-                : "min-h-12 text-[0.7rem]"
+                ? "min-h-10 text-(length:--site-text-label) sm:min-h-11"
+                : "min-h-11 text-(length:--site-text-control)"
             }`}
             aria-label={onQuickView ? `Quick view ${product.name}` : `Explore ${product.name}`}
           >
@@ -125,8 +128,8 @@ export function CatalogProductCard({
         <h3
           className={`font-heading font-medium leading-snug tracking-[-0.01em] ${
             compact
-              ? "text-[0.78rem] sm:text-[0.86rem]"
-              : "text-[0.95rem] sm:text-base"
+              ? "text-(length:--site-text-copy)"
+              : "text-base sm:text-lg"
           }`}
         >
           {product.name}
@@ -134,28 +137,24 @@ export function CatalogProductCard({
         <p
           className={`mt-1 text-[#4d4b45] ${
             compact
-              ? "text-[0.7rem] leading-4 sm:text-[0.78rem] sm:leading-5"
-              : "text-sm leading-5 sm:mt-1.5 sm:text-[0.93rem]"
+              ? "text-(length:--site-text-control) leading-snug"
+              : "text-(length:--site-text-copy) leading-snug"
           }`}
         >
           {product.color} <span aria-hidden="true">|</span>{" "}
-          {formatPrice(product.price)}
+          <span className="whitespace-nowrap">{formatPrice(product.price)}</span>
         </p>
         {product.stockStatus === "sold-out" ? (
           <p
             className={`mt-1 italic text-[#7a3430] ${
-              compact ? "text-[0.7rem] sm:text-xs" : "text-sm"
+              compact ? "text-(length:--site-text-label)" : "text-sm"
             }`}
           >
             Sold out
           </p>
         ) : null}
         <p
-          className={`font-medium uppercase tracking-[0.1em] text-[#66635c] ${
-            compact
-              ? "mt-1.5 text-[0.58rem] leading-4 sm:text-[0.65rem]"
-              : "mt-2 text-[0.7rem] sm:text-xs"
-          }`}
+          className="mt-1.5 text-(length:--site-text-label) font-medium leading-snug text-[#66635c]"
         >
           {product.colorCount} colors available
         </p>

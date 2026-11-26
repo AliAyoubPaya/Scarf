@@ -13,9 +13,11 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const catalog = await getHomepageCatalog();
-  const bestSellers = catalog.products
-    .filter((product) => product.tabs.includes("best-sellers"))
-    .slice(0, 8);
+  const bestSellers = catalog.products.filter((product) => product.tabs.includes("best-sellers"));
+  const additionalProducts = catalog.products.filter((product) =>
+    product.stockStatus === "in-stock" && !product.tabs.includes("best-sellers"),
+  );
+  const bestSellersGrid = [...bestSellers, ...additionalProducts].slice(0, 8);
   const shopTheLookProducts = catalog.products
     .filter((product) => product.images.length > 0)
     .slice(0, 3);
@@ -26,7 +28,9 @@ export default async function Home() {
       <main aria-label="Storefront content">
         <HeroBanner />
         <ProductTabs tabs={catalog.tabs} products={catalog.products} />
-        <BestSellersGrid products={bestSellers} />
+        {bestSellersGrid.length ? (
+          <BestSellersGrid products={bestSellersGrid} bestSellerCount={Math.min(bestSellers.length, bestSellersGrid.length)} />
+        ) : null}
         {shopTheLookProducts.length ? (
           <ShopTheLook products={shopTheLookProducts} />
         ) : null}

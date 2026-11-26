@@ -16,7 +16,7 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
   return (
     <>
       <nav aria-label="Main navigation" className="hidden h-full items-stretch justify-center lg:flex">
-        <ul className="flex h-full items-stretch gap-1 xl:gap-3">
+        <ul className="flex h-full items-stretch xl:gap-3">
           {primaryNavigation.map((item) => (
             <li
               key={item.label}
@@ -30,7 +30,7 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
                   aria-controls={`desktop-menu-${item.menuId}`}
                   onFocus={() => onActiveMenuChange(item.menuId ?? null)}
                   onClick={() => onActiveMenuChange(item.menuId ?? null)}
-                  className={`relative flex h-full items-center px-2.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] transition-colors after:absolute after:inset-x-2.5 after:bottom-4 after:h-px after:origin-left after:bg-brand-gold after:transition-transform xl:px-3.5 xl:after:inset-x-3.5 ${activeMenu === item.menuId ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"}`}
+                  className={`relative flex h-full items-center px-1.5 text-(length:--site-text-control) font-medium uppercase tracking-[0.09em] transition-colors after:absolute after:inset-x-1.5 after:bottom-4 after:h-px after:origin-left after:bg-brand-gold after:transition-transform xl:px-3.5 xl:after:inset-x-3.5 ${activeMenu === item.menuId ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"}`}
                 >
                   {item.label}
                   <ChevronDown aria-hidden="true" className={`ml-1 size-3 transition-transform duration-200 ${activeMenu === item.menuId ? "rotate-180" : ""}`} strokeWidth={1.4} />
@@ -39,7 +39,7 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
                 <Link
                   href={item.href}
                   onFocus={() => onActiveMenuChange(null)}
-                  className={`relative flex h-full items-center px-2.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] after:absolute after:inset-x-2.5 after:bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-brand-gold after:transition-transform hover:after:scale-x-100 xl:px-3.5 xl:after:inset-x-3.5 ${item.accent ? "text-[#b2332d]" : "text-[#37352f]"}`}
+                  className={`relative flex h-full items-center px-1.5 text-(length:--site-text-control) font-medium uppercase tracking-[0.09em] after:absolute after:inset-x-1.5 after:bottom-4 after:h-px after:origin-left after:scale-x-0 after:bg-brand-gold after:transition-transform hover:after:scale-x-100 xl:px-3.5 xl:after:inset-x-3.5 ${item.accent ? "text-[#b2332d]" : "text-[#37352f]"}`}
                 >
                   {item.label}
                 </Link>
@@ -55,7 +55,7 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
             <div className="grid content-start gap-8 border-r border-[#ebe8e2] pr-8 xl:grid-cols-2 xl:gap-10 xl:pr-12">
               {selectedMenu.groups.map((group) => (
                 <div key={group.label}>
-                  <p className="text-[0.67rem] font-medium uppercase tracking-[0.15em] text-[#817d75]">{group.label}</p>
+                  <p className="text-(length:--site-text-label) font-medium uppercase tracking-[0.15em] text-[#817d75]">{group.label}</p>
                   <ul className="mt-4 space-y-2.5">
                     {group.links.map((link) => (
                       <li key={link.label}>
@@ -71,13 +71,13 @@ export function DesktopNavigation({ activeMenu, onActiveMenuChange }: DesktopNav
 
             <div className="grid grid-cols-3 gap-3.5 xl:gap-5">
               {selectedMenu.promos.map((promo) => (
-                <Link key={promo.label} href={promo.href} onClick={() => onActiveMenuChange(null)} className="group relative aspect-[6/5] max-h-96 overflow-hidden bg-[#e9e5df] text-white">
-                  <Image src={promo.image} alt={promo.imageAlt} fill sizes="24vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
+                <Link key={promo.label} href={promo.href} onClick={() => onActiveMenuChange(null)} className="image-hover-trigger relative aspect-[6/5] max-h-96 overflow-hidden bg-[#e9e5df] text-white">
+                  <Image src={promo.image} alt={promo.imageAlt} fill sizes="24vw" className="image-hover-zoom object-cover [--image-hover-scale:1.035]" />
                   <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
                   <span className="absolute inset-x-0 bottom-0 p-4 xl:p-5">
-                    {promo.eyebrow ? <span className="block text-[0.62rem] font-medium uppercase tracking-[0.16em] text-white/80">{promo.eyebrow}</span> : null}
+                    {promo.eyebrow ? <span className="block text-(length:--site-text-label) font-medium uppercase tracking-[0.16em] text-white/80">{promo.eyebrow}</span> : null}
                     <span className="mt-1 block text-lg font-medium leading-tight xl:text-xl">{promo.label}</span>
-                    <span className="mt-3 inline-block border-b border-white pb-0.5 text-[0.64rem] font-medium uppercase tracking-[0.14em]">Explore</span>
+                    <span className="mt-3 inline-block border-b border-white pb-0.5 text-(length:--site-text-label) font-medium uppercase tracking-[0.14em]">Explore</span>
                   </span>
                 </Link>
               ))}

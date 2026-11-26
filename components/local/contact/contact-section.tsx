@@ -9,8 +9,8 @@ import { getContactFormId } from "@/lib/contact";
 
 export function ContactSection({ email }: { email: string | null }) {
   return (
-    <section id="contact-message" aria-labelledby="contact-message-title" className="scroll-mt-36 py-14 sm:py-20 lg:py-24">
-      <SiteContainer className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+    <section id="contact-message" aria-labelledby="contact-message-title" className="scroll-mt-36 py-(--site-section-space)">
+      <SiteContainer className="grid gap-(--site-block-space) lg:grid-cols-[0.85fr_1.15fr] lg:gap-(--site-section-space)">
         <div>
           <p className="text-xs uppercase tracking-[0.19em] text-brand-gold-ink">Get in touch</p>
           <h2 id="contact-message-title" className="mt-4 text-4xl font-light leading-[1.1] tracking-[-0.025em] sm:text-5xl">Good conversations<br />start here.</h2>

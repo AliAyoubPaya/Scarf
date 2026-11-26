@@ -11,8 +11,8 @@ const questions = [
 
 export function ContactFaq() {
   return (
-    <section aria-labelledby="contact-faq-title" className="border-t border-[#e7e0d4] bg-[#f4f0e9] py-14 sm:py-20">
-      <SiteContainer className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+    <section aria-labelledby="contact-faq-title" className="border-t border-[#e7e0d4] bg-[#f4f0e9] py-(--site-section-space)">
+      <SiteContainer className="grid gap-(--site-block-space) lg:grid-cols-[0.85fr_1.15fr] lg:gap-(--site-section-space)">
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-brand-gold-ink">A few helpful answers</p>
           <h2 id="contact-faq-title" className="mt-4 text-3xl font-light leading-tight tracking-[-0.025em] sm:text-4xl">Before you say hello.</h2>

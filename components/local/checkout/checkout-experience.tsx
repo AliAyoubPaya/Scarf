@@ -124,14 +124,14 @@ export function CheckoutExperience () {
   if (loading)
     return (
       <SiteContainer>
-        <p role='status' className='py-28 text-center text-sm text-[#71695d]'>
+        <p role='status' className='py-(--site-section-space) text-center text-sm text-[#71695d]'>
           Preparing your secure checkout…
         </p>
       </SiteContainer>
     )
   if (complete)
     return (
-      <SiteContainer className='py-20'>
+      <SiteContainer className='py-(--site-section-space)'>
         <div className='mx-auto max-w-2xl rounded-2xl border border-brand-gold-line bg-white p-8 text-center sm:p-12'>
           <PackageCheck
             className='mx-auto size-12 text-brand-gold-ink'
@@ -158,7 +158,7 @@ export function CheckoutExperience () {
     )
   if (!cart?.items.length)
     return (
-      <SiteContainer className='py-20'>
+      <SiteContainer className='py-(--site-section-space)'>
         <div className='rounded-2xl border border-brand-gold-line bg-white p-10 text-center'>
           <ShoppingBag
             className='mx-auto size-9 text-brand-gold-ink'
@@ -177,7 +177,7 @@ export function CheckoutExperience () {
       </SiteContainer>
     )
   return (
-    <SiteContainer className='py-10 sm:py-14 lg:py-16'>
+    <SiteContainer className='py-(--site-section-space)'>
       <nav aria-label='Breadcrumb' className='mb-7 flex items-center gap-2 text-xs text-[#81786c]'>
         <Link href='/' className='hover:text-brand-gold-ink'>Home</Link>
         <span aria-hidden='true'>/</span>
@@ -185,7 +185,7 @@ export function CheckoutExperience () {
         <span aria-hidden='true'>/</span>
         <span className='text-[#302a23]'>Checkout</span>
       </nav>
-      <div className='mb-9 flex flex-wrap items-end justify-between gap-4 border-b border-brand-gold-line pb-7'>
+      <div className='mb-(--site-block-space) flex flex-wrap items-end justify-between gap-4 border-b border-brand-gold-line pb-7'>
         <div>
           <p className='text-xs uppercase tracking-[0.2em] text-brand-gold-ink'>
             Secure checkout
@@ -204,7 +204,7 @@ export function CheckoutExperience () {
       }} className='mb-8 lg:max-w-xl' />
       <form
         onSubmit={submit}
-        className='grid items-start gap-8 xl:grid-cols-[minmax(0,1.55fr)_minmax(21rem,0.75fr)] xl:gap-12'
+        className='grid items-start gap-(--site-block-space) xl:grid-cols-[minmax(0,1.55fr)_minmax(21rem,0.75fr)]'
       >
         <fieldset disabled={pending} className='min-w-0 space-y-7'>
           <CheckoutPanel number='01' title='Contact information' description='We will use these details for your order confirmation.'>

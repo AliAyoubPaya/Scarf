@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Play,
   X,
@@ -16,6 +14,8 @@ import {
 } from "react";
 
 import { SiteContainer } from "@/components/local/site-container";
+import { SliderControls } from "@/components/local/slider-controls";
+import { useSliderRail } from "@/components/local/use-slider-rail";
 import type { SocialReview } from "@/lib/social-reviews";
 
 type SocialReviewsProps = {
@@ -131,7 +131,7 @@ function ReviewFrame({
 export function SocialReviews({ reviews }: SocialReviewsProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const isModalOpen = activeIndex !== null;
-  const railRef = useRef<HTMLDivElement>(null);
+  const { railRef, scroll, canPrevious, canNext } = useSliderRail(reviews.length);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -140,17 +140,10 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
     window.requestAnimationFrame(() => lastTriggerRef.current?.focus());
   }, []);
 
-  const showPrevious = useCallback(() => {
+  const moveReview = useCallback((direction: -1 | 1) => {
     setActiveIndex((current) => {
       if (current === null) return current;
-      return current === 0 ? reviews.length - 1 : current - 1;
-    });
-  }, [reviews.length]);
-
-  const showNext = useCallback(() => {
-    setActiveIndex((current) => {
-      if (current === null) return current;
-      return (current + 1) % reviews.length;
+      return Math.max(0, Math.min(current + direction, reviews.length - 1));
     });
   }, [reviews.length]);
 
@@ -163,8 +156,8 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeModal();
-      if (event.key === "ArrowLeft") showPrevious();
-      if (event.key === "ArrowRight") showNext();
+      if (event.key === "ArrowLeft") moveReview(-1);
+      if (event.key === "ArrowRight") moveReview(1);
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -173,27 +166,13 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [closeModal, isModalOpen, showNext, showPrevious]);
+  }, [closeModal, isModalOpen, moveReview]);
 
   if (!reviews.length) return null;
 
   const activeReview = activeIndex === null ? null : reviews[activeIndex];
-  const previousIndex =
-    activeIndex === null
-      ? 0
-      : activeIndex === 0
-        ? reviews.length - 1
-        : activeIndex - 1;
-  const nextIndex = activeIndex === null ? 0 : (activeIndex + 1) % reviews.length;
-
-  const scrollRail = (direction: -1 | 1) => {
-    const rail = railRef.current;
-    if (!rail) return;
-    rail.scrollBy({
-      left: direction * Math.max(rail.clientWidth * 0.72, 280),
-      behavior: "smooth",
-    });
-  };
+  const previousReview = activeIndex === null ? undefined : reviews[activeIndex - 1];
+  const nextReview = activeIndex === null ? undefined : reviews[activeIndex + 1];
 
   const handleModalKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
@@ -217,30 +196,30 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
 
   return (
     <section
-      className="overflow-hidden bg-[#fbfaf8] py-16 text-[#26251f] sm:py-20 lg:py-24"
+      className="overflow-hidden border-t border-[#e7e0d4] bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
       aria-labelledby="social-reviews-title"
     >
       <SiteContainer>
         <header className="text-center">
-          <p className="font-paragraph text-[0.7rem] uppercase tracking-[0.16em] text-[#77736b]">
+          <p className="font-paragraph text-(length:--site-text-label) uppercase tracking-[0.12em] text-[#77736b]">
             Real people. Real styling.
           </p>
           <h2
             id="social-reviews-title"
-            className="mt-2 font-heading text-xl font-medium uppercase tracking-[0.05em] sm:text-2xl"
+            className="mt-2 font-heading text-(length:--site-title-section) font-medium uppercase leading-tight tracking-[0.1em]"
           >
             Styled by our #ScarfFam
           </h2>
           <span
             aria-hidden="true"
-            className="mx-auto mt-4 block h-0.5 w-8 bg-brand-gold"
+            className="mx-auto mt-2.5 block h-0.5 w-8 bg-brand-gold"
           />
         </header>
 
-        <div className="relative mt-10 sm:mt-12">
+        <div className="relative mt-(--site-block-space)">
           <div
             ref={railRef}
-            className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4 lg:gap-5"
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4 lg:gap-5"
           >
             {reviews.map((review, index) => (
               <article
@@ -257,12 +236,12 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
                     <p className="truncate font-heading text-sm font-medium">
                       {review.title}
                     </p>
-                    <p className="mt-0.5 truncate font-paragraph text-[0.72rem] text-white/80">
+                    <p className="mt-0.5 truncate font-paragraph text-(length:--site-text-label) text-white/80">
                       {review.creator} · {review.platform}
                     </p>
                   </div>
                 </div>
-                <span className="pointer-events-none absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/88 text-[#272620] opacity-100 shadow-lg transition duration-300 group-hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100">
+                <span className="pointer-events-none absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/88 text-[#272620] opacity-100 shadow-lg transition-opacity duration-200 motion-reduce:transition-none sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <Play aria-hidden="true" className="ml-0.5 size-4" fill="currentColor" />
                 </span>
                 <button
@@ -281,22 +260,9 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
             ))}
           </div>
 
-          <button
-            type="button"
-            aria-label="Scroll reviews left"
-            onClick={() => scrollRail(-1)}
-            className="absolute left-2 top-1/2 z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#292823] shadow-[0_6px_22px_rgba(31,28,23,0.15)] transition hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-gold-ink sm:flex"
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={1.5} />
-          </button>
-          <button
-            type="button"
-            aria-label="Scroll reviews right"
-            onClick={() => scrollRail(1)}
-            className="absolute right-2 top-1/2 z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#292823] shadow-[0_6px_22px_rgba(31,28,23,0.15)] transition hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-gold-ink sm:flex"
-          >
-            <ChevronRight aria-hidden="true" className="size-5" strokeWidth={1.5} />
-          </button>
+          {reviews.length > 1 ? (
+            <SliderControls canPrevious={canPrevious} canNext={canNext} previousLabel="Scroll reviews left" nextLabel="Scroll reviews right" onMove={scroll} sideFrom="lg" className="mt-3 lg:absolute lg:inset-x-3 lg:top-1/2 lg:z-20 lg:mt-0 lg:-translate-y-1/2" />
+          ) : null}
         </div>
 
         <p className="mt-5 text-center font-paragraph text-xs text-[#77736b]">
@@ -313,7 +279,7 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#171513]/95 px-3 py-5 text-white backdrop-blur-sm sm:px-6"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 overflow-hidden bg-[#171513]/95 px-3 py-5 text-white backdrop-blur-sm sm:px-6 md:gap-0"
         >
           <h2 id="review-modal-title" className="sr-only">
             Customer review video slider
@@ -324,39 +290,22 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
             type="button"
             aria-label="Close review slider"
             onClick={closeModal}
-            className="absolute right-4 top-4 z-30 flex size-11 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:right-8 sm:top-7"
+            className="site-icon-control absolute right-4 top-4 z-30 bg-white/12 text-white hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:right-8 sm:top-7"
           >
             <X aria-hidden="true" className="size-6" strokeWidth={1.4} />
           </button>
 
-          <button
+          {previousReview ? <button
             type="button"
-            aria-label="Show previous review"
-            onClick={showPrevious}
-            className="absolute bottom-5 left-4 z-30 flex size-12 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:bottom-auto sm:left-7 sm:top-1/2 sm:-translate-y-1/2 lg:size-14"
-          >
-            <ChevronLeft aria-hidden="true" className="size-6" strokeWidth={1.4} />
-          </button>
-          <button
-            type="button"
-            aria-label="Show next review"
-            onClick={showNext}
-            className="absolute bottom-5 right-4 z-30 flex size-12 items-center justify-center rounded-full bg-white/12 text-white transition hover:bg-white/22 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white sm:bottom-auto sm:right-7 sm:top-1/2 sm:-translate-y-1/2 lg:size-14"
-          >
-            <ChevronRight aria-hidden="true" className="size-6" strokeWidth={1.4} />
-          </button>
-
-          <button
-            type="button"
-            aria-label={`Show previous review: ${reviews[previousIndex].title}`}
-            onClick={showPrevious}
+            aria-label={`Show previous review: ${previousReview.title}`}
+            onClick={() => moveReview(-1)}
             className="absolute left-[9%] top-1/2 hidden aspect-[9/16] h-[43vh] -translate-y-1/2 overflow-hidden rounded-lg bg-black/30 opacity-55 shadow-2xl transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white xl:block"
           >
-            <ReviewFrame review={reviews[previousIndex]} />
+            <ReviewFrame review={previousReview} />
             <span className="absolute inset-0 bg-black/10" />
-          </button>
+          </button> : null}
 
-          <div className="relative flex w-[min(87vw,430px,calc((100dvh-7rem)*9/16))] flex-col overflow-hidden rounded-xl bg-black shadow-[0_24px_90px_rgba(0,0,0,0.5)]">
+          <div className="relative flex w-[min(87vw,430px,calc((100dvh-10rem)*9/16))] flex-col overflow-hidden rounded-xl bg-black shadow-[0_24px_90px_rgba(0,0,0,0.5)] md:w-[min(87vw,430px,calc((100dvh-7rem)*9/16))]">
             <div className="relative aspect-[9/16] w-full shrink-0 overflow-hidden bg-black">
               <ReviewFrame
                 key={activeReview.id}
@@ -389,17 +338,21 @@ export function SocialReviews({ reviews }: SocialReviewsProps) {
             </div>
           </div>
 
-          <button
+          {nextReview ? <button
             type="button"
-            aria-label={`Show next review: ${reviews[nextIndex].title}`}
-            onClick={showNext}
+            aria-label={`Show next review: ${nextReview.title}`}
+            onClick={() => moveReview(1)}
             className="absolute right-[9%] top-1/2 hidden aspect-[9/16] h-[43vh] -translate-y-1/2 overflow-hidden rounded-lg bg-black/30 opacity-55 shadow-2xl transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white xl:block"
           >
-            <ReviewFrame review={reviews[nextIndex]} />
+            <ReviewFrame review={nextReview} />
             <span className="absolute inset-0 bg-black/10" />
-          </button>
+          </button> : null}
 
-          <p className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 font-paragraph text-xs text-white/55 sm:block">
+          {reviews.length > 1 ? (
+            <SliderControls canPrevious={Boolean(previousReview)} canNext={Boolean(nextReview)} previousLabel="Show previous review" nextLabel="Show next review" onMove={moveReview} className="md:absolute md:inset-x-7 md:top-1/2 md:z-30 md:-translate-y-1/2" />
+          ) : null}
+
+          <p aria-live="polite" className="sr-only md:not-sr-only md:absolute md:bottom-6 md:left-1/2 md:-translate-x-1/2 md:font-paragraph md:text-xs md:text-white/55">
             {(activeIndex ?? 0) + 1} / {reviews.length}
           </p>
         </div>

@@ -29,7 +29,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       <SiteHeader />
       <main className="[&_button]:cursor-pointer [&_button]:font-heading [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-4 [&_a]:focus-visible:outline-brand-gold-ink [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-4 [&_button]:focus-visible:outline-brand-gold-ink [&_summary]:focus-visible:outline-2 [&_summary]:focus-visible:outline-brand-gold-ink">
         <SiteContainer>
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-5 text-[0.65rem] text-[#82796a] sm:py-7">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-3 text-(length:--site-text-label) text-[#82796a] sm:py-4">
             <Link href="/">Home</Link><ChevronRight aria-hidden="true" className="size-3" />
             <Link href="/collections/all">Scarves &amp; hijabs</Link><ChevronRight aria-hidden="true" className="size-3" />
             <span aria-current="page" className="text-[#302a23]">{product.name}</span>

@@ -13,7 +13,7 @@ export function ProductColorLinks({ product, products, disabled = false }: { pro
       <p className="font-heading text-sm font-medium">Choose a colour</p>
       <p className="text-xs text-[#71695d]">Selected: <span className="font-medium text-[#302a23]">{product.color}</span></p>
     </div>
-    <div className="mt-4 flex flex-wrap gap-2 [&_a]:relative [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a]:gap-2 [&_a]:rounded-full [&_a]:border [&_a]:px-2.5 [&_a]:pr-3.5 [&_a]:text-[0.7rem] [&_a]:transition-colors">
+    <div className="mt-4 flex flex-wrap gap-2 [&_a]:relative [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a]:gap-2 [&_a]:rounded-full [&_a]:border [&_a]:px-2.5 [&_a]:pr-3.5 [&_a]:text-(length:--site-text-control) [&_a]:transition-colors">
       {products.map((item) => {
         const selected = item.id === product.id;
         const hex = swatchFor(item.color);
@@ -33,6 +33,6 @@ export function ProductColorLinks({ product, products, disabled = false }: { pro
         </Link>;
       })}
     </div>
-    <p className="mt-3 text-xs leading-5 text-[#82796a]">{products.length > 1 ? "Select a shade to view its own photos, stock and product page." : "Available in this colour."}</p>
+    {products.length === 1 ? <p className="mt-3 text-xs leading-5 text-[#82796a]">Available in this colour.</p> : null}
   </nav>;
 }

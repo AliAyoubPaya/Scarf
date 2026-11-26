@@ -20,7 +20,7 @@ export function CheckoutSummary ({
   return (
     <aside className='space-y-4 xl:sticky xl:top-28'>
       <section className='rounded-xl border border-[#ded8ce] bg-white p-5 sm:p-7'>
-        <p className='text-[0.65rem] font-medium uppercase tracking-[0.2em] text-brand-gold-ink'>
+        <p className='text-(length:--site-text-label) font-medium uppercase tracking-[0.2em] text-brand-gold-ink'>
           Your order
         </p>
         <h2 className='mt-2 font-heading text-2xl font-medium'>Order summary</h2>
@@ -89,8 +89,8 @@ export function CheckoutSummary ({
         <LockKeyhole className='mx-auto size-6 text-brand-gold-ink' strokeWidth={1.4} />
         <h3 className='mt-2 font-heading text-base font-medium'>Safe &amp; secure checkout</h3>
         <p className='mt-1 text-xs leading-5 text-[#71695d]'>Payments are processed by your selected WooCommerce gateway.</p>
-        <p className='mt-3 text-[0.65rem] font-medium uppercase tracking-[0.12em] text-[#655d52]'>WooCommerce protected</p>
-        <div className='mt-4 flex justify-center gap-5 border-t border-[#ded8ce] pt-4 text-[0.68rem] text-[#71695d]'>
+        <p className='mt-3 text-(length:--site-text-label) font-medium uppercase tracking-[0.12em] text-[#655d52]'>WooCommerce protected</p>
+        <div className='mt-4 flex justify-center flex-wrap gap-x-4 gap-y-2 border-t border-[#ded8ce] pt-3 text-(length:--site-text-label) text-[#71695d]'>
           <span className='flex items-center gap-1.5'><ShieldCheck className='size-4' /> Secure details</span>
           <span className='flex items-center gap-1.5'><RotateCcw className='size-4' /> Easy support</span>
         </div>

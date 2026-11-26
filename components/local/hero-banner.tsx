@@ -5,11 +5,12 @@ import { SiteContainer } from "@/components/local/site-container";
 
 const heroAlt =
   "Woman wearing an ivory and soft pistachio printed scarf in a sunlit stone courtyard";
+const actionClass = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-2.5 text-center font-heading text-(length:--site-text-control) font-medium leading-tight whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-gold-ink motion-reduce:transition-none sm:px-3 lg:min-h-10 lg:px-3.5";
 
 export function HeroBanner() {
   return (
     <section
-      className="relative isolate h-[calc(100svh-6.65rem)] min-h-[36rem] overflow-hidden bg-[#d8d4c7] sm:h-[calc(100svh-7.25rem)] sm:min-h-[38rem] sm:max-h-[56rem]"
+      className="relative isolate h-[calc(100svh-var(--site-header-height))] min-h-[29rem] max-h-[42rem] overflow-hidden bg-[#d8d4c7] sm:min-h-[34rem] sm:max-h-[56rem]"
       aria-labelledby="hero-title"
     >
       <picture className="absolute inset-0 block size-full">
@@ -28,36 +29,36 @@ export function HeroBanner() {
 
       <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(249,247,242,0.99)_0%,rgba(249,247,242,0.94)_32%,rgba(249,247,242,0.76)_52%,rgba(249,247,242,0.08)_78%)] sm:bg-[linear-gradient(90deg,rgba(246,243,237,0.92)_0%,rgba(246,243,237,0.72)_28%,rgba(246,243,237,0.12)_56%,transparent_72%)]" />
 
-      <SiteContainer width="full" className="relative flex h-full items-end pb-10 sm:items-center sm:pb-0">
-        <div className="max-w-[21rem] text-[#24231f] sm:max-w-[31rem] [&_a]:inline-flex [&_a]:min-h-12 [&_a]:items-center [&_a]:justify-center [&_a]:gap-3 [&_a]:px-6 [&_a]:font-heading [&_a]:text-[0.72rem] [&_a]:font-medium [&_a]:uppercase [&_a]:tracking-[0.14em] [&_a]:transition-colors">
-          <p className="mb-3 font-heading text-[0.68rem] font-medium uppercase tracking-[0.2em] text-brand-gold-ink sm:mb-5 sm:text-xs">
+      <SiteContainer width="full" className="relative flex h-full items-end py-(--site-section-space) sm:items-center">
+        <div className="w-full max-w-[25rem] text-left text-[#24231f] sm:max-w-[min(54%,42rem)]">
+          <p className="font-heading text-(length:--site-text-label) font-medium uppercase tracking-[0.12em] text-brand-gold-ink">
             The Botanical Edit · 2026
           </p>
           <h1
             id="hero-title"
-            className="text-[2.45rem] font-light leading-[0.96] tracking-[-0.035em] text-balance sm:text-[4.25rem] lg:text-[4.75rem]"
+            className="mt-3 text-[clamp(1.875rem,8vw,3.125rem)] font-light leading-[1.02] tracking-[-0.04em] sm:mt-4 sm:text-[clamp(2.25rem,5.3vw,4.75rem)]"
           >
-            Light as air.
+            <span className="block">Light as air.</span>
             <span className="block">Made to be yours.</span>
           </h1>
-          <p className="mt-5 hidden max-w-md font-paragraph text-base leading-7 text-[#55534d] sm:block">
+          <p className="mt-3 max-w-[44ch] font-paragraph text-(length:--site-text-copy) leading-relaxed text-[#55534d]">
             Graceful drapes, considered prints, and effortless softness for every day.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
+          <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
             <Link
               href="/collections/new-in"
-              className="group bg-brand-gold-ink text-white hover:bg-[#604c22]"
+              className={`${actionClass} border-brand-gold-ink bg-brand-gold-ink text-white hover:border-[#604c22] hover:bg-[#604c22]`}
             >
               Shop new arrivals
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                className="size-3.5 shrink-0"
                 strokeWidth={1.5}
               />
             </Link>
             <Link
               href="/collections/modal"
-              className="border border-brand-gold-ink bg-white/15 text-[#292822] backdrop-blur-sm hover:bg-white/60"
+              className={`${actionClass} border-brand-gold-ink/55 bg-white/60 text-[#292822] hover:border-brand-gold-ink hover:bg-white`}
             >
               Explore modal
             </Link>

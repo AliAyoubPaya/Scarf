@@ -28,13 +28,13 @@ export function OrderConfirmationDetails ({ order }: { order: OrderConfirmation 
   const status = statusLabels[order.status] || order.status.replaceAll('-', ' ')
 
   return (
-    <div className='pb-20 pt-10 sm:pt-14 lg:pt-16'>
+    <div className='py-(--site-section-space)'>
       <section className='overflow-hidden rounded-2xl border border-brand-gold-line bg-white'>
-        <div className='bg-[linear-gradient(135deg,#f7f2e8_0%,#fff_55%,#f2ead9_100%)] px-5 py-10 text-center sm:px-10 sm:py-14'>
+        <div className='bg-[linear-gradient(135deg,#f7f2e8_0%,#fff_55%,#f2ead9_100%)] px-5 py-(--site-section-space) text-center sm:px-8'>
           <span className='mx-auto flex size-16 items-center justify-center rounded-full border border-[#c9d8c5] bg-[#f0f7ef] text-[#557052]'>
             <PackageCheck className='size-8' strokeWidth={1.4} />
           </span>
-          <p className='mt-5 text-[0.68rem] font-medium uppercase tracking-[0.24em] text-brand-gold-ink'>Order received</p>
+          <p className='mt-5 text-(length:--site-text-label) font-medium uppercase tracking-[0.14em] text-brand-gold-ink'>Order received</p>
           <h1 className='mt-3 font-heading text-4xl font-light tracking-[-0.03em] sm:text-5xl'>Thank you for your order.</h1>
           <p className='mx-auto mt-4 max-w-xl text-sm leading-6 text-[#71695d]'>
             We have received your order and sent the confirmation details to <span className='font-medium text-[#302a23]'>{order.email}</span>.
@@ -49,11 +49,11 @@ export function OrderConfirmationDetails ({ order }: { order: OrderConfirmation 
         </dl>
       </section>
 
-      <div className='mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,0.75fr)]'>
+      <div className='mt-(--site-block-space) grid items-start gap-(--site-block-space) lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,0.75fr)]'>
         <section className='rounded-xl border border-[#e2ddd4] bg-white p-5 sm:p-7'>
           <div className='flex items-center justify-between gap-4 border-b border-[#ece7df] pb-5'>
             <div>
-              <p className='text-[0.65rem] uppercase tracking-[0.18em] text-brand-gold-ink'>Your selection</p>
+              <p className='text-(length:--site-text-label) uppercase tracking-[0.18em] text-brand-gold-ink'>Your selection</p>
               <h2 className='mt-1 font-heading text-2xl font-medium'>Order details</h2>
             </div>
             <span className='text-xs text-[#71695d]'>{order.items.length} {order.items.length === 1 ? 'item' : 'items'}</span>
@@ -119,7 +119,7 @@ export function OrderConfirmationDetails ({ order }: { order: OrderConfirmation 
 }
 
 function Meta ({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
-  return <div className='border-b border-brand-gold-line sm:border-r sm:[&:nth-child(2)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2)]:border-r'><dt className='text-[0.65rem] uppercase tracking-[0.16em] text-[#81786c]'>{label}</dt><dd className={`mt-2 font-heading text-base font-medium capitalize ${accent ? 'text-[#557052]' : ''}`}>{value}</dd></div>
+  return <div className='border-b border-brand-gold-line sm:border-r sm:[&:nth-child(2)]:border-r-0 lg:border-b-0 lg:[&:nth-child(2)]:border-r'><dt className='text-(length:--site-text-label) uppercase tracking-[0.16em] text-[#81786c]'>{label}</dt><dd className={`mt-2 font-heading text-base font-medium capitalize ${accent ? 'text-[#557052]' : ''}`}>{value}</dd></div>
 }
 
 function AddressCard ({ icon, title, lines }: { icon: React.ReactNode; title: string; lines: string[] }) {

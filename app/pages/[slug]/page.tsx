@@ -45,17 +45,17 @@ export default async function ContentPage({ params }: PageProps<"/pages/[slug]">
 
   return <div className="min-h-screen bg-[#fbfaf8] text-[#302a23]">
     <SiteHeader />
-    <main className="py-12 sm:py-16 lg:py-20">
+    <main className="py-(--site-section-space)">
       <SiteContainer>
         {slug === collectionSlug ? <>
-          <header className="mx-auto mb-10 max-w-2xl text-center">
+          <header className="mx-auto mb-(--site-block-space) max-w-2xl text-center">
             <h1 className="font-heading text-4xl tracking-tight sm:text-6xl">Lookbooks</h1>
             <p className="mt-4 leading-7 text-[#686057]">{collectionIntro}</p>
           </header>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {lookbooks.map((lookbook) => (
-              <Link key={lookbook.slug} href={`/pages/${lookbook.slug}`} className="group overflow-hidden rounded-xl border border-brand-gold-line bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink">
-                <div className="relative aspect-[4/5] bg-brand-gold-soft"><Image src={lookbook.image} alt={lookbook.imageAlt} fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 94vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.025] motion-reduce:transition-none" /></div>
+              <Link key={lookbook.slug} href={`/pages/${lookbook.slug}`} className="image-hover-trigger overflow-hidden rounded-xl border border-brand-gold-line bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink">
+                <div className="relative aspect-[4/5] overflow-hidden bg-brand-gold-soft"><Image src={lookbook.image} alt={lookbook.imageAlt} fill sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 94vw" className="image-hover-zoom object-cover" /></div>
                 <div className="p-5"><h2 className="font-heading text-2xl">{lookbook.title}</h2><p className="mt-2 leading-6 text-[#686057]">{lookbook.description}</p></div>
               </Link>
             ))}

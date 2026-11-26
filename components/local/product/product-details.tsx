@@ -7,7 +7,7 @@ import { ProductInformation } from "@/components/local/product/product-informati
 
 export function ProductDetails({ product, colors, variant, ready }: { product: CollectionProduct; colors: CollectionProduct[]; variant: CatalogVariant; ready: boolean }) {
   const selectedProduct = { ...product, color: variant.color, price: variant.price, images: variant.images, stockStatus: variant.stockStatus };
-  return <section aria-label="Product details" className="grid items-start gap-8 pb-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-16 lg:pb-20">
+  return <section aria-label="Product details" className="grid items-start gap-(--site-block-space) pb-(--site-section-space) md:[--gallery-rail-space:6rem] md:[--gallery-frame-max:max(12rem,calc((100dvh-var(--site-header-height)-1.5rem)*0.8))] md:grid-cols-[min(53%,calc(var(--gallery-rail-space)+var(--gallery-frame-max)))_minmax(0,1fr)] lg:gap-(--site-section-space)">
     <div className="min-w-0 self-stretch">
       <ProductGallery key={variant.id} product={selectedProduct} />
     </div>

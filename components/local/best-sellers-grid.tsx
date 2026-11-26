@@ -6,45 +6,47 @@ import type { CatalogProduct } from "@/lib/catalog/products";
 
 type BestSellersGridProps = {
   products: CatalogProduct[];
+  bestSellerCount: number;
 };
 
-export function BestSellersGrid({ products }: BestSellersGridProps) {
+export function BestSellersGrid({ products, bestSellerCount }: BestSellersGridProps) {
+  const title = bestSellerCount === products.length ? "Best Sellers" : bestSellerCount ? "Best Sellers & More" : "Shop Scarves";
   return (
     <section
-      className="bg-[#fbfaf8] py-16 text-[#26251f] sm:py-20 lg:py-24"
+      className="bg-[#fbfaf8] py-(--site-section-space) text-[#26251f]"
       aria-labelledby="best-sellers-title"
     >
       <SiteContainer width="full">
         <header className="text-center">
           <h2
             id="best-sellers-title"
-            className="font-heading text-[0.93rem] font-medium uppercase tracking-[0.12em] sm:text-base"
+            className="font-heading text-(length:--site-title-section) font-medium uppercase leading-tight tracking-[0.1em]"
           >
-            Best Sellers
+            {title}
           </h2>
           <span
             aria-hidden="true"
-            className="mx-auto mt-4 block h-0.5 w-8 bg-brand-gold"
+            className="mx-auto mt-2.5 block h-0.5 w-8 bg-brand-gold"
           />
         </header>
 
-        <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 sm:mt-12 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-11 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-12">
+        <div className="mt-(--site-block-space) grid grid-cols-2 gap-x-3 gap-y-(--site-block-space) sm:gap-x-5 md:grid-cols-4">
           {products.map((product) => (
             <CatalogProductCard
               key={product.id}
               product={product}
               compact
-              imageSizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+              imageSizes="(max-width: 767px) 50vw, 25vw"
             />
           ))}
         </div>
 
-        <div className="mt-12 flex justify-center sm:mt-14">
+        <div className="mt-(--site-block-space) flex justify-center">
           <Link
-            href="/collections/best-sellers"
-            className="inline-flex min-h-11 items-center justify-center border border-brand-gold px-7 font-heading text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#292823] transition-colors hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink"
+            href={bestSellerCount ? "/collections/best-sellers" : "/collections/all"}
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-gold px-4 font-heading text-(length:--site-text-control) font-medium uppercase tracking-[0.14em] text-[#292823] transition-colors hover:bg-brand-gold-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-gold-ink"
           >
-            View all
+            {bestSellerCount && bestSellerCount < products.length ? "View best sellers" : "View all"}
           </Link>
         </div>
       </SiteContainer>

@@ -14,7 +14,7 @@ export function ContactHero() {
           <Link href="/">Home</Link><ChevronRight aria-hidden="true" className="size-3" /><span aria-current="page">Contact us</span>
         </nav>
         <div className="flex flex-1 flex-col items-center justify-center pb-12 text-center sm:pb-16">
-          <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] sm:text-xs">A little help. A personal touch.</p>
+          <p className="text-(length:--site-text-label) font-medium uppercase tracking-[0.14em]">A little help. A personal touch.</p>
           <h1 id="contact-title" className="mt-4 text-5xl font-light leading-tight tracking-[-0.035em] sm:text-6xl lg:text-7xl">Let’s talk.</h1>
           <span aria-hidden="true" className="mt-5 h-px w-12 bg-brand-gold-line" />
           <p className="mt-5 max-w-md text-sm leading-relaxed text-white/90 sm:text-base">From finding your shade to caring for your favourite scarf, we’re here to help.</p>

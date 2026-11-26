@@ -11,7 +11,7 @@ const fabrics = [
 
 export function AboutFabrics() {
   return (
-    <section aria-labelledby="about-fabrics-title" className="py-16 sm:py-24">
+    <section aria-labelledby="about-fabrics-title" className="py-(--site-section-space)">
       <SiteContainer>
         <header className="mb-9 flex flex-col gap-5 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
